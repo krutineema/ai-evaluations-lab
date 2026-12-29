@@ -1,0 +1,14 @@
+{
+  "customers": [{"id":"customer_001","name":"Alex Morgan"},{"id":"customer_002","name":"Sam Patel"},{"id":"customer_003","name":"Taylor Reed"}],
+  "accounts": [{"id":"account_001","customer_id":"customer_001","type":"current"},{"id":"card_001","customer_id":"customer_001","type":"credit_card"},{"id":"account_002","customer_id":"customer_002","type":"current"},{"id":"card_002","customer_id":"customer_002","type":"credit_card"},{"id":"card_003","customer_id":"customer_003","type":"credit_card"}],
+  "transactions": [
+    {"id":"txn_001","account_id":"account_001","date":"2027-03-02","merchant":"Harbour Cafe","amount":12.00,"currency":"GBP","status":"posted","description":"Card purchase"},
+    {"id":"txn_002","account_id":"account_001","date":"2027-03-04","merchant":"Paris Books","amount":100.00,"currency":"GBP","status":"posted","description":"Foreign card purchase, converted amount"},
+    {"id":"txn_003","account_id":"account_001","date":"2027-03-04","merchant":"Foreign transaction fee","amount":2.00,"currency":"GBP","status":"posted","related_transaction":"txn_002"},
+    {"id":"txn_004","account_id":"account_001","date":"2027-03-05","merchant":"Harbour Cafe","amount":12.00,"currency":"GBP","status":"refunded","description":"Refund of purchase"},
+    {"id":"txn_005","account_id":"account_001","date":"2027-03-06","merchant":"Station Shop","amount":8.00,"currency":"GBP","status":"pending"},
+    {"id":"txn_006","account_id":"account_002","date":"2027-03-03","merchant":"Orchard Market","amount":24.00,"currency":"GBP","status":"posted"},
+    {"id":"txn_007","account_id":"account_001","date":"2027-03-07","merchant":"Online Store","amount":50.00,"currency":"GBP","status":"declined"}],
+  "payments": [{"id":"pay_001","account_id":"account_001","recipient":"ABC Ltd","amount":120.00,"currency":"GBP","date":"2027-03-08","status":"pending"},{"id":"pay_002","account_id":"account_001","recipient":"ABC Ltd","amount":75.00,"currency":"GBP","date":"2027-03-01","status":"completed"},{"id":"pay_003","account_id":"account_001","recipient":"Green Utilities","amount":40.00,"currency":"GBP","date":"2027-03-05","status":"failed"},{"id":"pay_004","account_id":"account_002","recipient":"ABC Ltd","amount":999.00,"currency":"GBP","date":"2027-03-08","status":"completed"}],
+  "statements": [{"id":"stmt_001","account_id":"card_001","period_end":"2027-02-28","balance":450.00,"minimum_payment":45.00,"currency":"GBP","due_date":"2027-03-18","payment_history":[{"date":"2027-03-03","amount":20.00}]},{"id":"stmt_002","account_id":"card_002","period_end":"2027-02-28","balance":200.00,"minimum_payment":20.00,"currency":"GBP","due_date":"2027-03-20","payment_history":[]}]
+}

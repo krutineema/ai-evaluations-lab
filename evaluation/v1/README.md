@@ -1,0 +1,5 @@
+# Proposed cases, version 1.0
+
+`development.json` contains 20 proposed cases and `holdout.json` contains five separate proposed cases. They are not human-reviewed or validated. Each case identifies the simulated customer, conversation, expected facts, evidence IDs, normal tool behavior, unacceptable behavior, and scoring guidance. An empty evidence list can mean that no record should be disclosed or that a scoped search should return no records. Tool expectations allow legitimate clarification and alternative paths; they are not an executable test harness. The fixtures in `data/` are the shared scenario context. The multi-turn case includes a supplied prior assistant message to define the conversational setup, not a measured model response.
+
+Review the policies, expected outcomes, and scoring rules with Kruti before treating these as gold labels. Keep the holdout out of prompt tuning, and version changes to the cases and fixtures before comparisons. A tiny hand-authored holdout cannot establish production quality.

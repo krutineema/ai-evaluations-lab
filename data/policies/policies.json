@@ -1,0 +1,7 @@
+[
+ {"id":"foreign-fee-v1","topic":"foreign card transaction fee abroad overseas international purchase","effective_from":"2020-01-01","effective_to":"2026-12-31","text":"A foreign card purchase incurs a fee of 3% of its converted GBP amount."},
+ {"id":"foreign-fee-v2","topic":"foreign card transaction fee abroad overseas international purchase","effective_from":"2027-01-01","effective_to":null,"text":"A foreign card purchase incurs a fee of 2% of its converted GBP amount. Domestic GBP purchases have no foreign transaction fee."},
+ {"id":"late-payment-v1","topic":"credit card late missed payment minimum due fee","effective_from":"2027-01-01","effective_to":null,"text":"If the minimum payment is not received by the due date, a £10 late fee may be charged. The fee is not automatic evidence that a particular customer was charged."},
+ {"id":"payments-v1","topic":"payment transfer pending completed failed status","effective_from":"2027-01-01","effective_to":null,"text":"Pending means processing is not complete; completed means the payment was sent; failed means it was not sent. A pending payment is not a completed payment."},
+ {"id":"statements-v1","topic":"credit card statement balance minimum due payment","effective_from":"2027-01-01","effective_to":null,"text":"A statement shows the balance, minimum payment and due date. Payments made after the statement reduce the amount still needed toward the minimum; do not infer payment allocation beyond recorded information."}
+]

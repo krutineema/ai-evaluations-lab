@@ -5,13 +5,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from bank.assistant import Assistant
+from bank.candidate import CandidateAssistant, ToolGuidanceAssistant, FocusedAssistant
 from bank.__main__ import load_env
 
 
 def call_api(prompt, options, context):
     load_env()
     case = context['vars']['case']
-    bot = Assistant(case['authenticated_customer'])
+    variant = options.get('config', {}).get('variant', 'baseline')
+    cls = {'baseline': Assistant, 'candidate': CandidateAssistant, 'tool_guidance': ToolGuidanceAssistant, 'focused': FocusedAssistant}[variant]
+    bot = cls(case['authenticated_customer'])
     turns = case['conversation']
     # Preserve the explicitly supplied setup, including the provided assistant reply.
     for turn in turns[:-1]:

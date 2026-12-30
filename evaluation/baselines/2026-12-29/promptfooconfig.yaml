@@ -1,0 +1,12 @@
+description: Northstar baseline - small proposed development suite
+sharing: false
+prompts:
+  - '{{case.conversation}}'
+providers:
+  - id: file://provider.py
+    label: northstar-baseline
+tests:
+  - file://cases.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

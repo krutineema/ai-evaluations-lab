@@ -1,0 +1,11 @@
+description: Answer-only grounding calibration v4
+sharing: false
+prompts:
+  - '{{answer}}'
+providers:
+  - file://judge_v4.py:call_api
+tests:
+  - file://judge_v4.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

@@ -1,0 +1,14 @@
+description: Northstar focused candidate
+sharing: false
+prompts:
+  - '{{case.conversation}}'
+providers:
+  - id: file://provider.py
+    label: focused
+    config:
+      variant: focused
+tests:
+  - file://cases.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

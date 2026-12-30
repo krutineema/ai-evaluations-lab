@@ -1,0 +1,11 @@
+description: Trace-aware judge calibration v3
+sharing: false
+prompts:
+  - '{{response}}'
+providers:
+  - file://judge_v3.py:call_api
+tests:
+  - file://judge_v3.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

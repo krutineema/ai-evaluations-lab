@@ -1,0 +1,16 @@
+description: Northstar phase 3 - replay baseline and candidate
+sharing: false
+prompts:
+  - '{{case.conversation}}'
+providers:
+  - id: file://replay.py
+    label: baseline-replay
+  - id: file://provider.py
+    label: candidate
+    config:
+      variant: candidate
+tests:
+  - file://cases.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

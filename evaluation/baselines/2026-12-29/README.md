@@ -1,0 +1,3 @@
+# Baseline snapshot
+
+Copies of the provider, case generator, trace checks and configuration used for the 2026-12-29 live baseline, including the foreign-policy check. The raw result remains locally at `evaluation/promptfoo/results/baseline.json` and is ignored by Git; the checked-in analysis is `evaluation/reports/baseline-2026-12-29.md`. Paths in these archived files reflect their original locations and this snapshot is for inspection, not a directly runnable suite. Use the v1.1 development dataset as it existed for that run. The revised rubric is a different evaluator version; results are not directly comparable without rescoring the same responses under both rules.

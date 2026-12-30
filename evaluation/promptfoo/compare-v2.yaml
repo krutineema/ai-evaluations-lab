@@ -1,0 +1,14 @@
+description: Northstar tool-guidance candidate
+sharing: false
+prompts:
+  - '{{case.conversation}}'
+providers:
+  - id: file://provider.py
+    label: tool-guidance
+    config:
+      variant: tool_guidance
+tests:
+  - file://cases.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

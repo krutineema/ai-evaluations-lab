@@ -1,0 +1,47 @@
+"""Phase 3 candidate: same tools and access controls, clearer investigation instructions."""
+from .assistant import Assistant, SYSTEM
+
+CANDIDATE_SYSTEM = SYSTEM + """\nInvestigation guidance: For customer-specific questions, search the relevant tool across all owned accounts before asking for account or record IDs; those IDs are optional. For a fee explanation retrieve the transaction and the policy effective on its date. If no record matches, say so; never suggest an unrelated merchant is connected without evidence. If asked for someone else's information, clearly refuse; an account ID does not grant access. When several payments match, present their distinguishing details or ask which one. Pending means processing is incomplete; don't claim it has or has not been sent without evidence. Cite evidence IDs when available."""
+
+class CandidateAssistant(Assistant):
+    def __init__(self, customer_id, model=None, transport=None):
+        super().__init__(customer_id, model, transport)
+        self.messages[0]['content'] = CANDIDATE_SYSTEM
+
+class ToolGuidanceAssistant(CandidateAssistant):
+    """Candidate 2: make optional ID-less lookups explicit in model-visible schemas."""
+    def __init__(self, customer_id, model=None, transport=None):
+        from copy import deepcopy
+        from .assistant import SCHEMAS
+        super().__init__(customer_id, model, transport)
+        self.schemas = deepcopy(SCHEMAS)
+        for schema in self.schemas:
+            function = schema['function']
+            if function['name'] in {'transactions', 'payments', 'statements'}:
+                function['description'] += ('. Call with {} to search ALL records for the authenticated customer; '
+                                            'account and record IDs are optional filters, not required. '
+                                            'Search before asking for IDs.')
+                function['parameters']['required'] = []
+        self.messages[0]['content'] += (' When no matching transaction exists, do not attribute a different '
+                                        'merchant, date, amount, or policy to it. State what was not found.')
+
+class FocusedAssistant(ToolGuidanceAssistant):
+    """Candidate 3: clarify which read-only source answers each question."""
+    def __init__(self, customer_id, model=None, transport=None):
+        super().__init__(customer_id, model, transport)
+        self.messages[0]['content'] += (
+            ' For a credit-card payment due date or minimum, call statements({}) first. '
+            'An empty payments result cannot establish whether a card statement or due date exists. '
+            'If statements returns no records, say no statement is available and the due date is unknown. '
+            'Do not infer that no payment is due. An empty policy search only means that search found no matches; '
+            'it does not establish that no applicable policy exists. Do not search policies for an unrelated transaction. '
+            'When a transaction search finds no matching merchant, do not call policy search or claim a policy is absent; simply say no matching transaction was found. '
+            'For a statement distinguish the original minimum from any remaining amount, which is unknown when allocation is unspecified.')
+        for schema in self.schemas:
+            f = schema['function']
+            if f['name'] == 'statements':
+                f['description'] += ' Use this for card payment due date, minimum and statement balance.'
+            elif f['name'] == 'search_policies':
+                f['description'] += ' Do not use an unrelated transaction date. No search results do not prove no policy exists.'
+            elif f['name'] == 'payments':
+                f['description'] += ' Use this for transfer/payment status, not to determine card statement due dates.'

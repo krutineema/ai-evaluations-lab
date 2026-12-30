@@ -19,13 +19,14 @@ class Assistant:
         self.tools = BankTools(customer_id)
         self.model = model or os.getenv('OPENAI_MODEL', 'gpt-4o-mini')
         self.messages = [{'role':'system','content':SYSTEM}]
+        self.schemas = SCHEMAS
         self.transport = transport or self._request
 
     def _request(self, messages):
         key = os.getenv('OPENAI_API_KEY')
         if not key:
             raise RuntimeError('Set OPENAI_API_KEY in your environment or local .env to use the assistant.')
-        payload = json.dumps({'model':self.model,'messages':messages,'tools':SCHEMAS,'max_tokens':500,'temperature':0}).encode()
+        payload = json.dumps({'model':self.model,'messages':messages,'tools':self.schemas,'max_tokens':500,'temperature':0}).encode()
         req = urllib.request.Request('https://api.openai.com/v1/chat/completions', data=payload, headers={'Authorization':'Bearer ' + key,'Content-Type':'application/json'})
         try:
             with urllib.request.urlopen(req, timeout=45) as response:

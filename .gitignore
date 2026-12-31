@@ -8,3 +8,4 @@ __pycache__/
 node_modules/
 evaluation/promptfoo/results/
 evaluation/deepeval/results*.json
+evaluation/mlflow/mlruns/

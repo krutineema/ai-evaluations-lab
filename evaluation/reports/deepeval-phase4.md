@@ -19,3 +19,9 @@ The DeepEval experiment uses a narrow hand-written set and saved outputs from v1
 ## Human label review
 
 Kruti confirmed all four fresh calibration labels: the correct and incorrect 2% fee examples and the correctly uncertain and incorrectly definitive pending-payment examples. Against these labels the revised DeepEval judge agreed on 2/4 and falsely rejected both good examples. The labels were originally proposed by the assistant and reviewed by Kruti; they are human-reviewed but were not independently authored. The judge is not used as the holdout gate.
+
+## Evidence-bound candidate and local tracing
+
+After the holdout, an experimental evidence-bound candidate was added. It rejects model-selected policy dates unless the date appears explicitly in a user question or in a retrieved transaction whose merchant is mentioned in the conversation. This is a deliberately simple guard: merchant matching is text-based, an explicitly supplied date is accepted, and it cannot establish the semantic correctness of all historical questions. It is not a general security or relevance guarantee. In one live check each, the missing Paris Books question did not search policy, the explicit 2026 historical question returned 3%, and Alex's allocated minimum returned £25. The missing-merchant check made two redundant transaction calls. No independent scoring or repeatability is implied.
+
+An offline MLflow exercise imported ten saved holdout rows as ten runs and ten trace trees; span durations reflect replay, not the original calls. Original model durations remain attributes. The new v1.3 cases are proposed and not framework-integrated; the historical-policy case used in the live check was not retained in the new holdout. See `evaluation/mlflow/README.md` and `evaluation/v1_3/README.md`.

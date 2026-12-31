@@ -1,0 +1,5 @@
+# Local MLflow trace exercise
+
+Install `pip install -r evaluation/mlflow/requirements.txt` in a virtual environment. From the repository root run `python evaluation/mlflow/replay.py`. It reads the local ignored `evaluation/deepeval/results-holdout.json` from the previous experiment and creates a local file store in ignored `evaluation/mlflow/mlruns/`. It imports answer and tool/model events as MLflow spans under one run per saved case and variant; it makes no OpenAI calls. Synthetic records and answers are stored locally as artifacts and spans. Do not send them to a remote server or publish them without review.
+
+This is an **offline replay**, not live instrumentation: MLflow span timings measure replay, not the original requests. Original recorded model durations are attributes. The source trace does not include all model request/response content, so it cannot reconstruct missing data. Install the full `mlflow` package separately if you want its UI, then use the same local tracking URI; this was not verified here. No Phoenix or hosted tracking service is configured.

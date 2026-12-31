@@ -50,6 +50,9 @@ class Assistant:
         except (TimeoutError, socket.timeout):
             raise RuntimeError('Connection to the OpenAI API timed out. Check your network, VPN or proxy and retry.') from None
 
+    def authorize_tool(self, name, args, messages):
+        return True
+
     def ask(self, question):
         if not question.strip():
             raise ValueError('Question cannot be empty')
@@ -79,6 +82,8 @@ class Assistant:
                     allowed = {'query','as_of'} if name == 'search_policies' else {'account_id','record_id'}
                     if set(args) - allowed or any(not isinstance(v, str) for v in args.values()):
                         raise ValueError('Invalid tool arguments')
+                    if not self.authorize_tool(name, args, messages):
+                        raise ValueError('Tool call lacks supporting evidence')
                     result = getattr(self.tools, name)(**args)
                 except (ValueError, TypeError, KeyError, AccessDenied):
                     result = {'error':'Request invalid or record not accessible'}

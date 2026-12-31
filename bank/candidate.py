@@ -45,3 +45,41 @@ class FocusedAssistant(ToolGuidanceAssistant):
                 f['description'] += ' Do not use an unrelated transaction date. No search results do not prove no policy exists.'
             elif f['name'] == 'payments':
                 f['description'] += ' Use this for transfer/payment status, not to determine card statement due dates.'
+
+class AllocationAssistant(FocusedAssistant):
+    """Phase 4 candidate for the v1.2 explicit statement-allocation fixture."""
+    def __init__(self, customer_id, model=None, transport=None):
+        super().__init__(customer_id, model, transport)
+        self.messages[0]['content'] = self.messages[0]['content'].replace(
+            "For statements, distinguish the original minimum from recorded payments; don't assert a remaining amount if allocation is uncertain.",
+            "For statements, distinguish the original minimum from payments and calculate the remaining minimum only when the payment is explicitly marked as applied.")
+        self.messages[0]['content'] = self.messages[0]['content'].replace(
+            'For a statement distinguish the original minimum from any remaining amount, which is unknown when allocation is unspecified.',
+            'For a statement distinguish the original minimum from any remaining amount; a payment marked applied_to_statement_minimum counts toward it, and unmarked allocation is unknown.')
+
+class EvidenceBoundAssistant(AllocationAssistant):
+    """Restrict model-selected policy dates to the question or a matching transaction."""
+    def authorize_tool(self, name, args, messages):
+        if name != 'search_policies' or not args.get('as_of'):
+            return True
+        import json
+        requested = args['as_of']
+        questions = ' '.join(m.get('content', '') or '' for m in messages if m.get('role') == 'user').lower()
+        if requested in questions:
+            return True
+        for message in messages:
+            if message.get('role') != 'tool':
+                continue
+            try:
+                records = json.loads(message.get('content', 'null'))
+            except ValueError:
+                continue
+            if not isinstance(records, list):
+                continue
+            for record in records:
+                if not isinstance(record, dict):
+                    continue
+                merchant = record.get('merchant', '').lower()
+                if merchant and merchant in questions and record.get('date') == requested:
+                    return True
+        return False

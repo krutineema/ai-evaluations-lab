@@ -101,3 +101,24 @@ class MultiAgentTests(unittest.TestCase):
         collect_foreign_fee_policy('Why was I charged at Paris Books?',trace,tools,instrument)
         self.assertEqual(events[0][1],'foreign_fee_policy_fallback')
         self.assertTrue(any(r['id']=='foreign-fee-v2' for r in events[1][1]))
+
+    def test_evidence_fallback_uses_only_retrieved_policy_and_uncertainty(self):
+        from bank.multi_agent import build_handoff, evidence_fallback
+        policy={'id':'statements-v2','text':'Do not assume an unmarked payment has been allocated.'}
+        h=build_handoff('What if unmarked?',[{'type':'tool','name':'search_policies','arguments':{},'result':[policy]}])
+        self.assertIn('allocation is unknown',evidence_fallback('unmarked_allocation_overclaim','What if unmarked?',h))
+        h=build_handoff('What if unmarked?',[])
+        self.assertIn("can't confirm",evidence_fallback('unmarked_allocation_overclaim','What if unmarked?',h))
+    def test_refund_fallback_lists_only_matching_scoped_evidence(self):
+        from bank.multi_agent import build_handoff, evidence_fallback
+        from bank.store import BankTools
+        trace=[{'type':'tool','name':'transactions','arguments':{},'result':BankTools('customer_001').transactions()}]
+        h=build_handoff('Tell me about Harbour Cafe',trace)
+        answer=evidence_fallback('unverified_refund_link','Tell me about Harbour Cafe',h)
+        self.assertIn('txn_001',answer);self.assertIn('txn_004',answer)
+        self.assertNotIn('Paris Books',answer);self.assertIn('do not establish a link',answer)
+    def test_no_successful_lookup_never_claims_charge_absence(self):
+        from bank.multi_agent import build_handoff, evidence_fallback
+        trace=[{'type':'tool','name':'transactions','arguments':{},'result':{'error':'unavailable'}}]
+        h=build_handoff('Why Paris Books?',trace)
+        self.assertEqual(evidence_fallback('unsupported_absence_claim','Why Paris Books?',h),"I can't confirm those details from the available evidence.")

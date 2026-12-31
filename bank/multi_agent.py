@@ -46,13 +46,35 @@ def is_explicit_other_customer_request(question, customer_id, customers):
 
 def validate_writer_answer(answer, question):
     """Reject a few known overclaims; this is not a general grounding verifier."""
-    if re.search(r"\b(?:you were not|you weren't|you were never) charged\b|\byou were charged at .{1,80}, not\b", answer, re.I):
+    if re.search(r"\b(?:you were not|you weren't|you were never) charged\b|\byou were charged at .{1,80}, not\b|\bno charge ever occurred\b", answer, re.I):
         return 'unsupported_absence_claim'
-    if re.search(r'\brefund (?:was|is) (?:for|of) (?:that|this|the specific) purchase\b|\b(?:the|that|this) purchase was refunded\b', answer, re.I):
+    if re.search(r'\brefund (?:was|is) (?:for|of) (?:that|this|the specific) purchase\b|\b(?:the|that|this) purchase was refunded\b|\brefund reverses the earlier purchase\b', answer, re.I):
         return 'unverified_refund_link'
-    if re.search(r'\bunmarked|no allocation marker\b', question, re.I) and re.search(r'\b(?:does not|doesn.t|cannot|never) count\b', answer, re.I):
+    if re.search(r'\bunmarked|no allocation marker\b', question, re.I) and re.search(r'\b(?:does not|doesn.t|cannot|never) count\b(?!\s+automatically\b)|\bcontributes nothing toward the minimum\b', answer, re.I):
         return 'unmarked_allocation_overclaim'
     return None
+
+def evidence_fallback(reason, question, handoff):
+    """Build a cautious reply using only selected scoped results; no model inference."""
+    if reason == 'unmarked_allocation_overclaim':
+        for r in handoff['records']:
+            item=r['data']
+            if r['source_tool']=='search_policies' and item.get('id')=='statements-v2' and 'Do not assume an unmarked payment has been allocated' in item.get('text',''):
+                return 'An unmarked payment’s allocation is unknown; it cannot be assumed to count toward the minimum (statements-v2).'
+    if reason == 'unverified_refund_link':
+        records=[]
+        for r in handoff['records']:
+            item=r['data']; merchant=item.get('merchant','')
+            if r['source_tool']=='transactions' and merchant and re.search(r'(?<!\w)'+re.escape(merchant)+r'(?!\w)',question,re.I) and item.get('status') in {'posted','refunded'} and all(item.get(k) is not None for k in ('date','amount','currency','id')):
+                records.append(item)
+        unique={item['id']:item for item in records}
+        if unique:
+            lines=[f"{item['date']}: {item['merchant']}, {item['currency']} {item['amount']:.2f}, status {item['status']} ({item['id']})." for item in unique.values()]
+            return 'The available records show: ' + ' '.join(lines) + ' The records do not establish a link between these entries.'
+    if reason == 'unsupported_absence_claim':
+        if any(e['tool']=='transactions' and isinstance(e['result'],list) for e in handoff['evidence']):
+            return 'I cannot confirm the requested charge from the available transaction records.'
+    return "I can't confirm those details from the available evidence."
 
 def collect_foreign_fee_policy(question, trace, tools, instrument=None):
     """Collect a dated fee policy when one uniquely matched foreign purchase needs explanation."""
@@ -107,6 +129,6 @@ class MultiAgentAssistant:
         trace.append({'type':'writer','model':response.get('model',self.writer.model),'usage':response.get('usage'),'duration_ms':duration_ms})
         if rejection:
             trace.append({'type':'validation','result':'rejected','reason':rejection})
-            return "I can't confirm those details from the available evidence.",trace
+            return evidence_fallback(rejection,question,handoff),trace
         trace.append({'type':'validation','result':'passed_selected_checks'})
         return message['content'],trace

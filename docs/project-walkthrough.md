@@ -218,3 +218,15 @@ The foreign-fee policy fallback now has its own MLflow span when it runs, includ
 ## Latest round — Auditing the response guard
 
 Before changing the multi-agent fallback, we checked twelve proposed examples containing paraphrased overclaims and legitimate answers. The existing pattern guard agreed with 8/12: three unsupported paraphrases slipped through, and one qualified correct statement was rejected. These are assistant-authored development labels, not a validated benchmark. The [guard audit](../evaluation/guard_audit/README.md) preserves the examples and how to rerun them. The result shows why a few matching phrases cannot guarantee grounding.
+
+## Latest round — Make guarded fallbacks more useful
+
+The earlier writer guard's cautious fallback avoided some unsupported claims but often discarded useful evidence. We broadened it for the specific paraphrases found in the twelve-case development audit and made the fallback use retrieved scoped records or the retrieved statement policy when appropriate. For example, it can list the two Cafe records separately and say their relationship is not established. With no usable evidence, it still expresses uncertainty.
+
+| Check | Result and meaning |
+| --- | --- |
+| Same twelve proposed guard examples | The revised patterns matched 12/12 after being tuned on these examples; this is **not** an independent accuracy result. |
+| Offline tests | 43 passed, including retrieved-policy fallback, two separately listed transaction records, and an error/no-evidence case. |
+| Remaining limitation | Pattern matching can still miss paraphrases or reject correct statements; evidence-based fallback is deliberately limited to known scenarios. |
+
+See the [guard audit](../evaluation/guard_audit/README.md). A live development comparison is recorded separately after it is run.

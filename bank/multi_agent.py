@@ -83,10 +83,16 @@ class MultiAgentAssistant:
             return "I can't access another customer's statement or account records.", [{'type':'access_refusal','reason':'explicit_other_customer_request'}]
         _,trace=self.investigator.ask(question)
         collect_foreign_fee_policy(question,trace,self.investigator.tools)
-        handoff=build_handoff(question,trace)
+        with self.writer.instrument('evidence_handoff', {'question':question}) as span:
+            handoff=build_handoff(question,trace)
+            if span is not None:
+                span.set_outputs(handoff)
         messages=[{'role':'system','content':WRITER_SYSTEM}, {'role':'user','content':json.dumps(handoff,ensure_ascii=False)}]
         started=time.monotonic()
-        response=self.writer.transport(messages)
+        with self.writer.instrument('response_writer', {'question':question}) as span:
+            response=self.writer.transport(messages)
+            if span is not None:
+                span.set_outputs({'message':response.get('choices',[{}])[0].get('message'),'usage':response.get('usage')})
         duration_ms=round((time.monotonic()-started)*1000)
         message=response['choices'][0]['message']
         if message.get('tool_calls') or not message.get('content'):

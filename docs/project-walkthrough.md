@@ -194,3 +194,18 @@ The [iteration report](../evaluation/reports/date-guard-handoff.md) gives the ca
 | Holdout and judge | No new holdout was run and no LLM judge was used as a gate. |
 
 The [iteration report](../evaluation/reports/writer-guard-iteration.md) records the comparison and limits. Next, test these narrow guards against paraphrases and legitimate answers, improve fallback usefulness, and trace the actual multi-agent handoff in MLflow. The prototype remains experimental.
+
+## Latest round — Live multi-agent tracing
+
+**Why:** The multi-agent comparison needs to show where evidence was gathered, how it was passed, and what the writer did—not just its final answer.
+
+**What changed:** The local MLflow runner can now run the experimental multi-agent variant. It traces the investigator's actual model and tool calls, an evidence-handoff span, and the writer call. It also saves the application's trace as a local artifact and includes writer tokens in the run metric.
+
+| Check | Result and meaning |
+| --- | --- |
+| Offline tests | 39 passed, including a test that the handoff and writer are instrumented. |
+| Live unmarked-allocation question | The writer answered that allocation was unknown and cited `statements-v2`; one run is not evidence of reliability. |
+| Local MLflow trace | The MLflow API showed the policy tool, handoff and writer spans in the same live trace. |
+| Limit | The foreign-fee fallback is currently visible in the saved trace artifact, not as its own live span; direct access refusals may have no model or handoff spans. |
+
+See [multi-agent live tracing](../evaluation/reports/multi-agent-live-tracing.md). The prototype remains experimental; no new holdout or judge gate was used.

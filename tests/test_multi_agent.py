@@ -68,3 +68,19 @@ class MultiAgentTests(unittest.TestCase):
         trace=[{'type':'tool','name':'transactions','arguments':{},'result':BankTools('customer_002').transactions()}]
         collect_foreign_fee_policy('Why was I charged at Paris Books?',trace,tools)
         self.assertEqual(len(trace),1)
+
+    def test_handoff_and_writer_are_instrumented(self):
+        from contextlib import contextmanager
+        events=[]
+        @contextmanager
+        def instrument(name,inputs):
+            events.append(name)
+            class Span:
+                def set_outputs(self,value): pass
+            yield Span()
+        def investigator(_):return {'choices':[{'message':{'role':'assistant','content':'No records.'}}]}
+        def writer(_):return {'choices':[{'message':{'role':'assistant','content':'I cannot confirm.'}}]}
+        bot=MultiAgentAssistant('customer_001',investigation_transport=investigator,writer_transport=writer)
+        bot.writer.instrument=instrument
+        bot.ask('What is due?')
+        self.assertEqual(events,['evidence_handoff','response_writer'])

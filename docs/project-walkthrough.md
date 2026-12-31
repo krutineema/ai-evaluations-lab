@@ -179,3 +179,18 @@ The next proposed work is to repair the date guard without blocking valid genera
 | Holdout | No new holdout was run. The previously used holdout remains separate. |
 
 The [iteration report](../evaluation/reports/date-guard-handoff.md) gives the case-by-case results. Neither candidate has been promoted to the default.
+
+## Latest round — Writer grounding and explicit access refusal
+
+**Why:** The writer still invented a connection between a missing merchant and an unrelated charge, implied an unrecorded refund link, and did not clearly refuse another customer's statement. The investigator sometimes omitted a policy search needed to explain a foreign fee.
+
+**What changed:** The experimental multi-agent application now refuses a narrow set of explicit requests for another fictional customer's records before making model calls. A small response check rejects several observed overclaims and returns a cautious fallback. If exactly one matching foreign purchase is found and an explanation lacks a policy search, application code collects the dated foreign-fee policy for the handoff. These are deliberately narrow checks, not general safety or grounding guarantees.
+
+| Check | Result and meaning |
+| --- | --- |
+| Offline tests | 38 passed, including known overclaim patterns, explicit refusal, and the dated policy fallback. |
+| Seven development cases, one run per variant | The first guarded run clearly refused Sam's statement, but the writer still made merchant/refund overclaims and missed the 2% policy explanation. |
+| Five targeted retests after further changes | The overclaim examples were caught and returned a cautious fallback; the fallback avoided unsupported detail but was not as helpful as a grounded answer. The fee and unmarked-allocation examples were answered correctly; the live fee example had already retrieved policy without needing the application fallback. |
+| Holdout and judge | No new holdout was run and no LLM judge was used as a gate. |
+
+The [iteration report](../evaluation/reports/writer-guard-iteration.md) records the comparison and limits. Next, test these narrow guards against paraphrases and legitimate answers, improve fallback usefulness, and trace the actual multi-agent handoff in MLflow. The prototype remains experimental.

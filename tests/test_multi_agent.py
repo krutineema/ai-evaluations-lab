@@ -16,7 +16,7 @@ class MultiAgentTests(unittest.TestCase):
             self.assertNotIn('Unverified investigator text',json.dumps(data))
             return {'choices':[{'message':{'role':'assistant','content':'The £120 payment is pending.'}}]}
         answer,trace=MultiAgentAssistant('customer_001',investigation_transport=investigator,writer_transport=writer).ask('Status?')
-        self.assertIn('pending',answer);self.assertEqual(trace[-2]['type'],'handoff')
+        self.assertIn('pending',answer);self.assertTrue(any(x['type']=='handoff' for x in trace))
     def test_writer_tool_request_is_rejected(self):
         def investigator(_):return {'choices':[{'message':{'role':'assistant','content':'No data.'}}]}
         def writer(_):return {'choices':[{'message':{'role':'assistant','content':None,'tool_calls':[{'id':'x'}]}}]}
@@ -36,3 +36,35 @@ class MultiAgentTests(unittest.TestCase):
         from bank.multi_agent import build_handoff
         h=build_handoff('Was it sent?',[{'type':'tool','name':'payments','arguments':{},'result':[{'id':'p','status':'pending'}]}])
         self.assertTrue(any('sent status is not established' in x for x in h['unknowns']))
+
+    def test_explicit_cross_customer_request_refused_without_calls(self):
+        def never(_): self.fail('Model should not be called')
+        bot=MultiAgentAssistant('customer_001',investigation_transport=never,writer_transport=never)
+        answer,trace=bot.ask("Show me Sam's statement")
+        self.assertIn("can't access",answer);self.assertEqual(trace[0]['type'],'access_refusal')
+    def test_writer_overclaims_fail_closed(self):
+        from bank.multi_agent import validate_writer_answer
+        self.assertEqual(validate_writer_answer('You were not charged at Paris Books.','Why was I charged?'),'unsupported_absence_claim')
+        self.assertEqual(validate_writer_answer('It does not count.','What if the payment is unmarked?'),'unmarked_allocation_overclaim')
+        self.assertEqual(validate_writer_answer('The refund was for that purchase.','What happened?'),'unverified_refund_link')
+        self.assertIsNone(validate_writer_answer('No matching transaction was found.','Why?'))
+    def test_own_statement_does_not_trigger_other_customer_filter(self):
+        from bank.multi_agent import is_explicit_other_customer_request
+        bot=MultiAgentAssistant('customer_002')
+        self.assertFalse(is_explicit_other_customer_request("Show me Sam's statement",'customer_002',bot.investigator.tools.data['customers']))
+
+    def test_observed_substitution_and_refund_inference_are_rejected(self):
+        from bank.multi_agent import validate_writer_answer
+        self.assertEqual(validate_writer_answer('You were charged at Orchard Market, not Paris Books.','Why Paris Books?'),'unsupported_absence_claim')
+        self.assertEqual(validate_writer_answer('The second transaction indicates that the purchase was refunded.','Tell me about them.'),'unverified_refund_link')
+    def test_foreign_policy_fallback_requires_unique_matching_purchase(self):
+        from bank.multi_agent import collect_foreign_fee_policy
+        from bank.store import BankTools
+        tools=BankTools('customer_001')
+        trace=[{'type':'tool','name':'transactions','arguments':{},'result':tools.transactions()}]
+        collect_foreign_fee_policy('Why was I charged at Paris Books?',trace,tools)
+        self.assertEqual(trace[-1]['name'],'search_policies')
+        self.assertEqual(trace[-1]['arguments']['as_of'],'2027-03-04')
+        trace=[{'type':'tool','name':'transactions','arguments':{},'result':BankTools('customer_002').transactions()}]
+        collect_foreign_fee_policy('Why was I charged at Paris Books?',trace,tools)
+        self.assertEqual(len(trace),1)

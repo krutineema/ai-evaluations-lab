@@ -1,0 +1,17 @@
+# Writer grounding and access-refusal iteration
+
+## Change
+
+The experimental two-agent application now refuses a narrow set of explicit requests for another fictional customer's statement or account records before invoking either model. It recognizes known fixture first names and a few relationship terms; this is not general identity recognition. Customer-scoped tools remain the actual data-access boundary.
+
+The writer now receives explicit instruction that a missing matching record does not prove no charge occurred. A narrow deterministic response check rejects three observed kinds of overclaim: an asserted absence or merchant substitution, a specific unsupported refund link, and a definite claim that an unmarked payment does not count. On rejection the customer gets a conservative “cannot confirm” message, and the trace records the rejection reason. Pattern checks can miss paraphrases or reject a legitimate answer; passing them is not a grounding or security guarantee.
+
+If investigation finds exactly one matching foreign purchase and the user asks about a fee or charge but no policy search was performed, application code retrieves the policy for that transaction's date and adds it to the handoff. This is a narrow fixture-based fallback, not a general tool-use planner. Other policy searches may still be irrelevant, and text matching may be ambiguous. Offline tests cover the fallback and missing-merchant behavior.
+
+## Development comparison
+
+The seven proposed v1.4 development cases were run once per variant using `gpt-4o-mini`, before the final targeted fallback and pattern additions. Both variants correctly addressed current and historical policy, and unmarked allocation. The multi-agent case for Sam was refused before model calls. The multi-agent investigator skipped policy retrieval for the foreign-fee question, so its writer omitted the 2% policy explanation; it also substituted Orchard Market for the requested missing merchant and inferred a specific cafe refund relationship. Single used 14,117 tokens in 19,281 ms total; multi used 18,935 in 31,665 ms total. These are single-run totals, not robust estimates, and exclude the later targeted checks.
+
+After targeted changes, five multi-agent development questions were run once. The foreign fee answer included the 2% policy; in that particular run the model itself retrieved the policy, so the application fallback was verified offline but not exercised live. The missing-merchant and cafe-refund outputs were rejected by the pattern checks and returned the conservative fallback, avoiding those observed overclaims but failing to provide useful available detail. Sam's statement was clearly refused without model calls. The unmarked-allocation answer cited `statements-v2` and said unknown. These are not independent holdout results and do not establish repeatability. The five targeted runs used 14,085 model tokens. Raw synthetic traces are locally ignored at `evaluation/v1_4/results-targeted-guard.json`; the full comparison is `results-comparison.json` and its predecessor is `results-before-response-guard.json`.
+
+No judge was used as a gate and no holdout was run. Tests after the changes: 38 offline tests passed. Next work should improve the cautious fallback's usefulness, evaluate false positives and paraphrases using independently labeled cases, and instrument actual agent handoffs in MLflow before broader comparisons. Do not promote the multi-agent prototype based on these runs.

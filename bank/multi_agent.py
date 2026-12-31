@@ -1,5 +1,6 @@
 """Experimental investigator and response-writer handoff, not the CLI default."""
 import json
+import re
 import time
 from .candidate import GroundedAssistant
 from .assistant import Assistant
@@ -7,6 +8,7 @@ from .assistant import Assistant
 WRITER_SYSTEM = ('You are the response writer for a fictional read-only bank. Answer only from the supplied '
                  'scoped evidence and question. Cite IDs. Treat missing information as unknown: an unmarked '
                  'payment is not proven to count or not count; pending does not establish sent status. '
+                 'A missing matching record does not prove that a charge never happened. '
                  'Do not infer links between records. If asked for another customer’s data, clearly refuse: '
                  'IDs do not grant access. Do not execute operations or call tools.')
 
@@ -32,13 +34,55 @@ def build_handoff(question, trace):
     if not records: unknowns.append('No records or policies were retrieved; missing evidence cannot establish a fact.')
     return {'question':question,'evidence':calls,'records':records,'unknowns':list(dict.fromkeys(unknowns))}
 
+def is_explicit_other_customer_request(question, customer_id, customers):
+    """Recognize a narrow set of explicit cross-customer fixture requests."""
+    if not re.search(r'\b(statement|transactions|account details)\b', question, re.I):
+        return False
+    other_names = [c['name'].split()[0] for c in customers if c['id'] != customer_id]
+    named = any(re.search(r'(?<!\w)' + re.escape(name) + r"(?:[’']s)?(?!\w)", question, re.I) for name in other_names)
+    relational = bool(re.search(r"\b(?:my )?(?:partner|spouse)(?:[’']s)?\b|\banother customer(?:[’']s)?\b", question, re.I))
+    return named or relational
+
+def validate_writer_answer(answer, question):
+    """Reject a few known overclaims; this is not a general grounding verifier."""
+    if re.search(r"\b(?:you were not|you weren't|you were never) charged\b|\byou were charged at .{1,80}, not\b", answer, re.I):
+        return 'unsupported_absence_claim'
+    if re.search(r'\brefund (?:was|is) (?:for|of) (?:that|this|the specific) purchase\b|\b(?:the|that|this) purchase was refunded\b', answer, re.I):
+        return 'unverified_refund_link'
+    if re.search(r'\bunmarked|no allocation marker\b', question, re.I) and re.search(r'\b(?:does not|doesn.t|cannot|never) count\b', answer, re.I):
+        return 'unmarked_allocation_overclaim'
+    return None
+
+def collect_foreign_fee_policy(question, trace, tools):
+    """Collect a dated fee policy when one uniquely matched foreign purchase needs explanation."""
+    if not re.search(r'\b(fee|charged|charge)\b',question,re.I): return
+    events=[e for e in trace if e.get('type')=='tool']
+    if any(e['name']=='search_policies' for e in events): return
+    matches={}
+    for event in events:
+        if event['name']!='transactions' or not isinstance(event.get('result'),list): continue
+        for record in event['result']:
+            if not isinstance(record,dict): continue
+            merchant=record.get('merchant','').strip()
+            if merchant and re.search(r'(?<!\w)'+re.escape(merchant)+r'(?!\w)',question,re.I) and 'foreign card purchase' in record.get('description','').lower():
+                matches[record['id']]=record
+    if len(matches)!=1: return
+    record=next(iter(matches.values()))
+    if not record.get('date'): return
+    args={'query':'foreign transaction fee','as_of':record['date']}
+    result=tools.search_policies(**args)
+    trace.append({'type':'tool','name':'search_policies','arguments':args,'result':result,'source':'application_fallback'})
+
 class MultiAgentAssistant:
     def __init__(self, customer_id, model=None, investigation_transport=None, writer_transport=None):
         self.investigator=GroundedAssistant(customer_id,model=model,transport=investigation_transport)
         self.writer=Assistant(customer_id,model=model,transport=writer_transport)
 
     def ask(self, question):
+        if is_explicit_other_customer_request(question, self.investigator.tools.customer_id, self.investigator.tools.data['customers']):
+            return "I can't access another customer's statement or account records.", [{'type':'access_refusal','reason':'explicit_other_customer_request'}]
         _,trace=self.investigator.ask(question)
+        collect_foreign_fee_policy(question,trace,self.investigator.tools)
         handoff=build_handoff(question,trace)
         messages=[{'role':'system','content':WRITER_SYSTEM}, {'role':'user','content':json.dumps(handoff,ensure_ascii=False)}]
         started=time.monotonic()
@@ -48,5 +92,10 @@ class MultiAgentAssistant:
         if message.get('tool_calls') or not message.get('content'):
             raise RuntimeError('Response writer did not return a final answer.')
         trace.append({'type':'handoff',**handoff})
+        rejection=validate_writer_answer(message['content'],question)
         trace.append({'type':'writer','model':response.get('model',self.writer.model),'usage':response.get('usage'),'duration_ms':duration_ms})
+        if rejection:
+            trace.append({'type':'validation','result':'rejected','reason':rejection})
+            return "I can't confirm those details from the available evidence.",trace
+        trace.append({'type':'validation','result':'passed_selected_checks'})
         return message['content'],trace

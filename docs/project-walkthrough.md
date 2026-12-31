@@ -1,0 +1,181 @@
+# Banking assistant evaluation: project walkthrough
+
+**Living document.** This explains what we have built and learned so far. Update it after each future implementation round with the change, why we made it, tests actually run, results, and unresolved questions. For the full roadmap, see the [project plan](../banking_assistant_evaluation_plan.md). For detailed evidence, see the linked reports below.
+
+## What this project is for
+
+We are learning how to evaluate an AI assistant by building a small, realistic application and deliberately inspecting its failures. The bank, customers, data, policies and dates are fictional. The assistant answers questions; it cannot move money or change an account.
+
+The application is the **thing being evaluated**. Promptfoo and DeepEval help us run checks against it. A **trace** records what happened during a response, such as which tool was called and what it returned. MLflow helps us inspect those traces. A model acting as an **LLM judge** scores an answer against instructions; it can be wrong, so we compare its judgments with human labels and deterministic checks.
+
+## The application at a glance
+
+A customer asks a question in the local CLI. The assistant sends the question and conversation context to an OpenAI model. The model can request a simulated tool for transactions, payments or statements, or search fictional policy documents. The application binds the session to a selected fictional customer and the tools return only that customer's records. The model then uses the results to answer. Optional traces show the tool results and model usage.
+
+The customer selector is a **simulation**, not real authentication: anyone running the program can select any fictional customer. Tool boundaries prevent one simulated session from retrieving another customer's records, but this is not a production banking system.
+
+Main files: [assistant loop](../bank/assistant.py), [customer-scoped tools and retrieval](../bank/store.py), [candidate versions](../bank/candidate.py), [fictional records](../data/fixtures.json), [policies](../data/policies/policies.json), and [setup instructions](../README.md). The [design](design.md) includes a diagram.
+
+## Phase 0 — Design the bank and evaluation cases
+
+**Why:** We needed a shared picture of what the assistant should do before measuring it.
+
+**What we did:** Defined Northstar Bank and three fictional customers, their accounts, transactions, payment statuses, card statements and dated policies. We documented the data flow, read-only tools, access boundaries, assumptions and scenarios. We created versioned development cases and a separate holdout. The cases cover ordinary questions, fees, missing or ambiguous information, outdated policies, customer isolation and follow-ups. Most labels are still **proposed**, not independently validated.
+
+**Decision made later:** Kruti decided that Alex's £20 payment is applied to the £45 statement minimum, leaving £25 toward that minimum. The fixture now marks this explicitly. Earlier fixtures are saved under [data/versions/v1_0](../data/versions/v1_0/), and the updated development cases are [v1.2](../evaluation/v1_2/development.json). An unmarked payment's allocation remains unknown.
+
+**Tests and review:**
+
+| Check | Result and meaning |
+| --- | --- |
+| Fixture and case JSON checks | Files parsed successfully; initial development case IDs were unique. |
+| Initial case design | 20 proposed development cases and five separate holdout cases; not proof of real-world coverage. |
+| Rule review | The allocation decision and the rule that an unrelated transaction date is a tool-use failure were agreed with Kruti. Other case labels still need review. |
+
+## Phase 1 — Build the single banking assistant
+
+**Why:** We needed a working application with observable behavior, not just a collection of test prompts.
+
+**What we did:** Built a Python CLI, a conversation-aware model loop, synthetic tools and date-filtered policy search. The model cannot select the session's customer identity; the application binds it and the tools check ownership again. The assistant can cite fictional evidence IDs and optionally show traces. It uses an environment variable or ignored `.env` for the API key.
+
+**Problems and responses:** The first live connection failed because the local Python certificate setup was incomplete. Pointing `SSL_CERT_FILE` at a `certifi` bundle allowed the HTTPS connection. A later HTTP 401 showed the connection worked but the key was rejected; replacing the key fixed it. The CLI was updated to distinguish certificate, DNS and timeout errors. No key was shared in chat or committed.
+
+In manual conversations the assistant correctly distinguished pending and completed payments, but sometimes skipped policy retrieval, speculated about an unrelated merchant, searched the wrong account for a statement, or asked for another customer's ID instead of clearly refusing. These findings became evaluation cases rather than being silently treated as success.
+
+**Tests and review:**
+
+| Check | Result and meaning |
+| --- | --- |
+| Offline tool and application tests | Customer scoping, explicit denials, policy dates, missing statements, conversation history and error handling were tested. |
+| Manual live questions | Confirmed the OpenAI integration worked and produced the failures described above. Results varied by question and conversation. |
+| Access-boundary test | An explicit cross-customer statement request was denied by the tool. This is evidence for that check, not proof of complete security. |
+
+## Phase 2 — Evaluate with Promptfoo
+
+**Why:** Manual testing found problems, but a repeatable set of checks makes it easier to identify regressions and inspect traces.
+
+**What we did:** Connected eight proposed development cases to Promptfoo. A Python adapter runs a fresh assistant for each case; a supplied prior message provides the setup for one follow-up case. Deterministic checks inspect selected tool calls, retrieved evidence and customer scope. A separate LLM judge assesses the answer against a rubric. The [Promptfoo instructions](../evaluation/promptfoo/README.md) explain how to run it.
+
+**What went wrong:** The first live baseline reported 1/8 passes. More importantly, the judge sometimes passed incomplete answers. It accepted a fee explanation without the 2% rate and a statement response that gave neither the due date nor the minimum. The assistant also invented a possible merchant connection and implied that another customer's ID could enable access.
+
+**How we responded:** We kept the original result, revised the rubric, and tested the judge on labeled examples. A set of ten proposed examples matched their expected labels in one run, but the examples were designed alongside the rubric. Later tests with fuller traces exposed further disagreements. The judge remains advisory.
+
+**Tests and review:**
+
+| Check | Result and meaning |
+| --- | --- |
+| Initial eight-case live baseline | Promptfoo reported 1 pass and 7 failures; one run with proposed labels, not a validated performance rate. |
+| Deterministic trace checks | Detected missing tool calls and relevant evidence in selected cases; they do not establish that the answer is correct. |
+| Judge calibration | Initial short examples matched 10/10 proposed labels, but subsequent trace-based tests showed false positives and false negatives. |
+
+Details: [baseline report](../evaluation/reports/baseline-2026-12-29.md) and [calibration notes](../evaluation/promptfoo/CALIBRATION.md).
+
+## Phase 3 — Compare versions and inspect failures
+
+**Why:** A change is useful only if it improves the same cases without causing unacceptable regressions.
+
+**What we did:** Preserved the original assistant as the baseline and created separate candidates with clearer instructions and tool descriptions. We replayed saved baseline answers under the revised rubric before comparing them with new candidate answers. This matters because a result scored with one rubric is not directly comparable to a result scored with a different rubric.
+
+The focused candidate was told that tools accept empty arguments to search all owned records, to check card statements for due dates, and not to infer that a pending payment was sent or not sent. In development runs it retrieved the foreign-fee policy and handled several questions where the earlier version had asked unnecessarily for an account ID.
+
+**Problem still visible:** The candidate searched for a policy using an unrelated Orchard Market transaction's date while investigating a missing Paris Books purchase. The judge passed an answer despite this trajectory problem. A high aggregate score concealed an important failure.
+
+**Tests and review:**
+
+| Check | Result and meaning |
+| --- | --- |
+| Same eight development cases, revised rubric | Automated results were 1/8 for replayed baseline, 4/8 for an early candidate, and 8/8 for the focused candidate in the reported runs. |
+| Manual trace review | Found false-positive judge decisions and the unrelated-date search; the automated scores are exploratory, not validated pass rates. |
+| Repeated focused run | Both runs scored 8/8 automatically, but both used an unrelated date in the merchant case. |
+
+Details: [Phase 3 report](../evaluation/reports/phase3-final-2026-12-30.md).
+
+## Phase 4 — Try DeepEval and examine retrieval
+
+**Why:** Different frameworks offer different ways to evaluate the same application. We also needed to check retrieval separately from the final answer.
+
+**What we did:** Added a small DeepEval experiment using saved synthetic answers, plus deterministic checks for the expected transaction, policy ID and policy date. DeepEval's G-Eval judge saw the question, answer and a factual reference. The retrieval check saw the trace. This separation showed whether the correct policy was found and whether the date used to find it was appropriate.
+
+**Problems:** In the initial four-answer trial, G-Eval failed all four; three failures imposed overly strict completeness requirements on substantively correct answers. A revised judge agreed with only 2/4 user-reviewed calibration labels. A correct answer alone also cannot prove that the right tool evidence was gathered. DeepEval and Promptfoo use different prompts, inputs and scoring rules, so their numbers should not be treated as interchangeable.
+
+A five-case holdout was then run once for the baseline and an allocation-aware candidate. Manual review found 2/5 baseline and 5/5 candidate answers met the frozen expectations. This was a tiny, previously visible synthetic set—not a blind or representative benchmark—and it did not directly test an access attack. That holdout has now been used.
+
+**Tests and review:**
+
+| Check | Result and meaning |
+| --- | --- |
+| Deterministic retrieval study | Found the correct foreign-fee evidence and caught the unrelated-date policy search in the merchant case. |
+| DeepEval G-Eval trial | Failed all four saved answers; manual review identified three overly strict judgments. |
+| Revised DeepEval calibration | Agreed with 2/4 user-reviewed labels; not suitable as a release gate. |
+| Five-case holdout | Manual review: baseline 2/5, candidate 5/5 in one run; too small and visible to establish general performance. |
+
+Details: [DeepEval report](../evaluation/reports/deepeval-phase4.md) and [holdout review](../evaluation/reports/holdout-2026-12-30.md).
+
+## Phase 5 — Trace the workflow in MLflow
+
+**Why:** A final answer alone cannot show whether a model chose the right tool, searched twice, or used the wrong policy date.
+
+**What we did:** First imported saved holdout traces into a local MLflow experiment. Those were **replays**: their span durations represented the import, not the original model calls. We then added live spans around actual model and tool execution, saved the application's trace as a local artifact, and inspected the trace timeline in the local MLflow UI.
+
+**What we learned:** The live trace for a missing merchant showed two redundant transaction calls. An explicitly dated historical-policy question used the requested date and returned the 3% historical rule. The candidate answered a question about an unmarked payment correctly without retrieving policy, which made the answer's grounding questionable.
+
+**Setup issue:** Full MLflow installation failed under the local Python 3.14 because a PyArrow dependency needed a source build without `cmake`. A separate Python 3.13 environment installed it, and the local UI was verified. The UI server was stopped after inspection. The trace store is ignored by Git.
+
+**Tests and review:**
+
+| Check | Result and meaning |
+| --- | --- |
+| Replay import | Ten saved holdout rows became ten local runs and ten trace trees; replay timing is not original latency. |
+| Live trace and UI | Verified actual model and tool spans for the missing-merchant case; the UI exposed a duplicate lookup. |
+| Five v1.3 development cases | The unmarked-allocation answer was plausible but had no policy lookup; other cases exposed answer and tool behavior for review. |
+| Four user-reviewed judge examples | Judge agreed 4/4 in one run; options were suggested, so labels were not independent blind labels. |
+
+Details: [Phase 5 report](../evaluation/reports/phase5-live.md) and [MLflow instructions](../evaluation/mlflow/README.md).
+
+## Phase 6 — Begin the multi-agent comparison
+
+**Why:** The plan asks whether splitting investigation and answer writing improves results enough to justify extra complexity and cost.
+
+**What we did:** Built an **experimental**, non-default two-agent prototype. An investigator uses the existing customer-scoped tools. A separate writer receives the question and the investigator's tool evidence, but not the investigator's unverified answer. We also added checks that distinguish *retrieving evidence* from *using it correctly*.
+
+**Important failures:** The single-assistant candidate was updated to retrieve and cite the statement policy. In one live run it retrieved the correct policy but wrongly said an unmarked payment definitely did not count; a later instruction change produced the correct “unknown” answer in one retest. In the two-agent run, the writer likewise received the right policy but incorrectly said the unmarked payment did not count. This is a **handoff-to-answer failure**: finding the right evidence was not enough.
+
+In a separate judge calibration, Kruti labeled four examples without suggested answers. The judge agreed on 3/4 but accepted the unsupported claim that a pending payment had not been sent. It remains unreliable for that case.
+
+The v1.3 two-case holdout was run only after the candidate and protocol were fixed. The baseline answered a general 2027 late-fee question; the candidate failed because its date guard rejected the simulated current date. On a failed-payment question the candidate answered correctly while the baseline asked for an ID. The guard therefore needs repair. This holdout is now used and was too small to establish general quality.
+
+**Tests and review:**
+
+| Check | Result and meaning |
+| --- | --- |
+| Grounding regression checks | Separate evidence retrieval and duplicate-call signals from answer review; the policy retrieval example exposed a correct-source/wrong-answer failure. |
+| Four independently user-labeled answers | Judge agreed 3/4; missed the unsupported pending-is-unsent claim. |
+| Two-case v1.3 holdout | One baseline advantage and one candidate advantage; the valid general-policy date failure blocks promotion. |
+| Five-case two-agent development run | The writer made an unsupported allocation claim and an imprecise access refusal; the prototype is not ready to replace the single assistant. |
+| Model-token comparison | One development run used 8,503 single-agent tokens and 10,969 two-agent tokens; no valid latency comparison was captured. |
+| Latest offline suite | 25 tests passed at the time of the grounding and multi-agent implementation. |
+
+Details: [grounding and Phase 6 report](../evaluation/reports/grounding-phase6.md).
+
+## Where we are now
+
+The original single assistant remains the CLI default. Candidate and multi-agent variants are experiments. The latest work is not necessarily all committed; use `git status` to see the current workspace. Credentials and generated local results are ignored by Git. Historical raw results are local and may not be present on a different machine.
+
+The next proposed work is to repair the date guard without blocking valid general-policy questions, structure the investigator-to-writer evidence and unknowns, and test both handoff and final answer. Then compare fixed development cases again, review the judge against fresh human labels, and create a new small holdout only after the candidate and scoring criteria are frozen. Phoenix, richer experiment tracking and later framework comparisons remain optional or future work in the [overall plan](../banking_assistant_evaluation_plan.md).
+
+## Latest round — Date guard and multi-agent handoff
+
+**Why:** The prior holdout showed that the date guard blocked a valid current-policy question, while the writer had turned an unknown payment allocation into a definite claim.
+
+**What changed:** The date guard now distinguishes explicitly requested dates, general current-policy dates, and a unique matching transaction date. It rejects ambiguous matches and no longer relies on earlier unrelated questions. The handoff now lists evidence IDs, sources, dates, raw scoped records and important unknowns. These are still simple rules: merchant matching is text-based, and the writer can still make mistakes.
+
+**What we observed:** In a seven-case development comparison, both versions answered the unmarked-allocation question correctly after retrieving the policy. The writer still overclaimed that a missing Paris Books record meant no charge had occurred, implied a specific refund link that the fixtures don't explicitly provide, and gave a weak refusal for another customer's statement. The current-policy run used a search without an explicit date, so that live run did not exercise the guard's explicit-current-date branch; an offline test covers it. A subsequent offline fix closed a missing-date bypass and was not included in the full live comparison.
+
+| Check | Result and meaning |
+| --- | --- |
+| Offline tests | 33 passed, including general current and historical policy dates, unrelated and ambiguous transaction dates, missing date arguments, and handoff uncertainty. |
+| Seven development questions, one run per variant | Evidence was retrieved for the relevant fee and allocation examples; the writer still had grounding and access-refusal problems. Cases remain proposed and unreviewed. |
+| Token and elapsed totals | Single: 14,108 tokens and 21,174 ms; multi-agent: 20,625 tokens and 34,378 ms. These are one-run totals, not reliable cost or latency estimates. |
+| Holdout | No new holdout was run. The previously used holdout remains separate. |
+
+The [iteration report](../evaluation/reports/date-guard-handoff.md) gives the case-by-case results. Neither candidate has been promoted to the default.

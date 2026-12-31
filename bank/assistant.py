@@ -1,5 +1,6 @@
 """Bounded OpenAI tool-calling loop; identity is never supplied by the model."""
 import json
+from contextlib import nullcontext
 import os
 import socket
 import ssl
@@ -50,6 +51,9 @@ class Assistant:
         except (TimeoutError, socket.timeout):
             raise RuntimeError('Connection to the OpenAI API timed out. Check your network, VPN or proxy and retry.') from None
 
+    def instrument(self, name, inputs):
+        return nullcontext()
+
     def authorize_tool(self, name, args, messages):
         return True
 
@@ -61,7 +65,10 @@ class Assistant:
         trace = []
         for _ in range(6):
             started = time.monotonic()
-            response = self.transport(messages)
+            with self.instrument('model', {'model': self.model}) as span:
+                response = self.transport(messages)
+                if span is not None:
+                    span.set_outputs({'usage': response.get('usage'), 'message': response.get('choices', [{}])[0].get('message')})
             trace.append({'type':'model','model':response.get('model', self.model),'usage':response.get('usage'), 'duration_ms':round((time.monotonic()-started)*1000)})
             msg = response['choices'][0]['message']
             calls = msg.get('tool_calls') or []
@@ -84,7 +91,10 @@ class Assistant:
                         raise ValueError('Invalid tool arguments')
                     if not self.authorize_tool(name, args, messages):
                         raise ValueError('Tool call lacks supporting evidence')
-                    result = getattr(self.tools, name)(**args)
+                    with self.instrument(name, args) as span:
+                        result = getattr(self.tools, name)(**args)
+                        if span is not None:
+                            span.set_outputs(result)
                 except (ValueError, TypeError, KeyError, AccessDenied):
                     result = {'error':'Request invalid or record not accessible'}
                 trace.append({'type':'tool','name':name,'arguments':args if isinstance(locals().get('args'), dict) else {},'result':result})

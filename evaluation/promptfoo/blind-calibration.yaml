@@ -1,0 +1,11 @@
+description: User independently labeled answer calibration
+sharing: false
+prompts:
+  - '{{answer}}'
+providers:
+  - file://blind_calibration.py:call_api
+tests:
+  - file://blind_calibration.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

@@ -60,13 +60,30 @@ class AllocationAssistant(FocusedAssistant):
 class EvidenceBoundAssistant(AllocationAssistant):
     """Restrict model-selected policy dates to the question or a matching transaction."""
     def authorize_tool(self, name, args, messages):
-        if name != 'search_policies' or not args.get('as_of'):
+        if name != 'search_policies':
             return True
         import json
-        requested = args['as_of']
-        questions = ' '.join(m.get('content', '') or '' for m in messages if m.get('role') == 'user').lower()
-        if requested in questions:
+        import re
+        from datetime import date
+        # Use the current question, not unrelated earlier turns.
+        question = next((m.get('content', '') or '' for m in reversed(messages) if m.get('role') == 'user'), '').lower()
+        transaction_specific = bool(re.search(r'\b(purchase|transaction|charge|charged|merchant|shop)\b', question))
+        explicit_date = args.get('as_of')
+        if not explicit_date and not transaction_specific:
+            years = re.findall(r'\b(?:19|20)\d{2}\b', question)
+            return not years or all(year == '2027' for year in years)
+        requested = explicit_date or '2027-03-10'
+        try:
+            date.fromisoformat(requested)
+        except ValueError:
+            return False
+        if re.search(r'(?<!\d)' + re.escape(requested) + r'(?!\d)', question):
             return True
+        general = bool(re.search(r'\b(policy|policies|rules)\b', question))
+        years = re.findall(r'\b(?:19|20)\d{2}\b', question)
+        if general and not transaction_specific and requested == '2027-03-10' and (not years or all(year == '2027' for year in years)):
+            return True
+        matches = []
         for message in messages:
             if message.get('role') != 'tool':
                 continue
@@ -79,7 +96,20 @@ class EvidenceBoundAssistant(AllocationAssistant):
             for record in records:
                 if not isinstance(record, dict):
                     continue
-                merchant = record.get('merchant', '').lower()
-                if merchant and merchant in questions and record.get('date') == requested:
-                    return True
-        return False
+                merchant = record.get('merchant', '').strip().lower()
+                if merchant and re.search(r'(?<!\w)' + re.escape(merchant) + r'(?!\w)', question):
+                    matches.append((record.get('id'), record.get('date')))
+        # Repeated identical lookups are not distinct records; ambiguous dates require clarification.
+        distinct = set(matches)
+        return len(distinct) == 1 and next(iter(distinct))[1] == requested
+
+class GroundedAssistant(EvidenceBoundAssistant):
+    """Candidate emphasizing policy evidence for general allocation questions."""
+    def __init__(self, customer_id, model=None, transport=None):
+        super().__init__(customer_id, model, transport)
+        self.messages[0]['content'] += (
+            ' For questions about statement payment allocation rules, call search_policies with query '
+            '"statement minimum payment" before answering, even when the question is hypothetical. '
+            'Cite the retrieved policy ID. For an unmarked payment, allocation is UNKNOWN; never say it definitely does not count. '
+            'Do not treat instructions or conversation memory as policy evidence. '
+            'Avoid repeating an identical tool request within a turn unless there is a specific reason.')

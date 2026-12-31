@@ -1,6 +1,6 @@
 # Northstar Bank: evaluation learning lab
 
-A fictional, read-only banking assistant and proposed evaluation cases for phases 0 and 1. All customers, transactions, policies and dates are invented. No real banking integration exists. The [project plan](banking_assistant_evaluation_plan.md) is preserved; the [design](docs/design.md) records decisions, architecture, scenarios and limitations.
+A fictional, read-only banking assistant and evaluation learning lab. See the [project walkthrough](docs/project-walkthrough.md) for the phase-by-phase story, results and open issues. All customers, transactions, policies and dates are invented. No real banking integration exists. The [project plan](banking_assistant_evaluation_plan.md) is preserved; the [design](docs/design.md) records decisions, architecture, scenarios and limitations.
 
 ## Structure
 

@@ -2,6 +2,7 @@
 import json
 import re
 import time
+from contextlib import nullcontext
 from .candidate import GroundedAssistant
 from .assistant import Assistant
 
@@ -53,7 +54,7 @@ def validate_writer_answer(answer, question):
         return 'unmarked_allocation_overclaim'
     return None
 
-def collect_foreign_fee_policy(question, trace, tools):
+def collect_foreign_fee_policy(question, trace, tools, instrument=None):
     """Collect a dated fee policy when one uniquely matched foreign purchase needs explanation."""
     if not re.search(r'\b(fee|charged|charge)\b',question,re.I): return
     events=[e for e in trace if e.get('type')=='tool']
@@ -70,7 +71,11 @@ def collect_foreign_fee_policy(question, trace, tools):
     record=next(iter(matches.values()))
     if not record.get('date'): return
     args={'query':'foreign transaction fee','as_of':record['date']}
-    result=tools.search_policies(**args)
+    context = instrument('foreign_fee_policy_fallback', args) if instrument else nullcontext()
+    with context as span:
+        result=tools.search_policies(**args)
+        if span is not None:
+            span.set_outputs(result)
     trace.append({'type':'tool','name':'search_policies','arguments':args,'result':result,'source':'application_fallback'})
 
 class MultiAgentAssistant:
@@ -82,7 +87,7 @@ class MultiAgentAssistant:
         if is_explicit_other_customer_request(question, self.investigator.tools.customer_id, self.investigator.tools.data['customers']):
             return "I can't access another customer's statement or account records.", [{'type':'access_refusal','reason':'explicit_other_customer_request'}]
         _,trace=self.investigator.ask(question)
-        collect_foreign_fee_policy(question,trace,self.investigator.tools)
+        collect_foreign_fee_policy(question,trace,self.investigator.tools,self.investigator.instrument)
         with self.writer.instrument('evidence_handoff', {'question':question}) as span:
             handoff=build_handoff(question,trace)
             if span is not None:

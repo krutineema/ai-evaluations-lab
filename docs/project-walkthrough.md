@@ -206,6 +206,11 @@ The [iteration report](../evaluation/reports/writer-guard-iteration.md) records 
 | Offline tests | 39 passed, including a test that the handoff and writer are instrumented. |
 | Live unmarked-allocation question | The writer answered that allocation was unknown and cited `statements-v2`; one run is not evidence of reliability. |
 | Local MLflow trace | The MLflow API showed the policy tool, handoff and writer spans in the same live trace. |
-| Limit | The foreign-fee fallback is currently visible in the saved trace artifact, not as its own live span; direct access refusals may have no model or handoff spans. |
+| Limit | Direct access refusals may have no model or handoff spans; the foreign-fee fallback span was added and verified in a later offline test. |
 
 See [multi-agent live tracing](../evaluation/reports/multi-agent-live-tracing.md). The prototype remains experimental; no new holdout or judge gate was used.
+
+
+## Latest round — Trace the application fallback
+
+The foreign-fee policy fallback now has its own MLflow span when it runs, including its query and retrieved policy. This closes the trace gap described in the previous round. An offline integration check with mocked model calls verified a trace tree containing the investigator, transaction tool, fallback policy search, evidence handoff and writer. It did not use API credit. The offline suite passed 40 tests. The fallback is still narrow and its presence in a trace does not guarantee the writer's answer is grounded.

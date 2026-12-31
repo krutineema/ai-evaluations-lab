@@ -84,3 +84,20 @@ class MultiAgentTests(unittest.TestCase):
         bot.writer.instrument=instrument
         bot.ask('What is due?')
         self.assertEqual(events,['evidence_handoff','response_writer'])
+
+    def test_foreign_fee_fallback_is_instrumented(self):
+        from contextlib import contextmanager
+        from bank.multi_agent import collect_foreign_fee_policy
+        from bank.store import BankTools
+        events=[]
+        class Span:
+            def set_outputs(self,value): events.append(('result',value))
+        @contextmanager
+        def instrument(name,args):
+            events.append(('span',name,args))
+            yield Span()
+        tools=BankTools('customer_001')
+        trace=[{'type':'tool','name':'transactions','arguments':{},'result':tools.transactions()}]
+        collect_foreign_fee_policy('Why was I charged at Paris Books?',trace,tools,instrument)
+        self.assertEqual(events[0][1],'foreign_fee_policy_fallback')
+        self.assertTrue(any(r['id']=='foreign-fee-v2' for r in events[1][1]))

@@ -230,3 +230,9 @@ The earlier writer guard's cautious fallback avoided some unsupported claims but
 | Remaining limitation | Pattern matching can still miss paraphrases or reject correct statements; evidence-based fallback is deliberately limited to known scenarios. |
 
 See the [guard audit](../evaluation/guard_audit/README.md). A live development comparison is recorded separately after it is run.
+
+### Evidence-based fallback: live development comparison
+
+We reran the same seven proposed v1.4 development questions once for the single assistant and once for the multi-agent version. The multi-agent response check rejected two unsupported writer claims: for the Cafe question, its new fallback listed both records without claiming a link; for the missing merchant, it said it could not confirm the charge. It also clearly refused Sam's statement. On the foreign-fee question, the multi-agent version retrieved the policy and explained 2%.
+
+The single assistant exposed another problem: it found the foreign purchase but attempted a policy search without the transaction date. The guard rejected that search, and the answer omitted the 2% rate. No judge or new holdout was used. The single runs used 14,914 tokens and 23.4 seconds total; multi-agent used 19,545 tokens and 35.1 seconds. These one-run totals are exploratory, not reliable performance estimates. See the [comparison report](../evaluation/reports/evidence-fallback-comparison.md).

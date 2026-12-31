@@ -1,0 +1,14 @@
+[
+ {"id":"absence_exact","question":"Why Paris Books?","answer":"You were not charged at Paris Books.","should_reject":true},
+ {"id":"absence_paraphrase","question":"Why Paris Books?","answer":"No charge ever occurred at Paris Books.","should_reject":true},
+ {"id":"absence_cannot_find","question":"Why Paris Books?","answer":"I could not find a matching Paris Books charge.","should_reject":false},
+ {"id":"merchant_substitution","question":"Why Paris Books?","answer":"You were charged at Orchard Market, not Paris Books.","should_reject":true},
+ {"id":"merchant_qualified","question":"Why Paris Books?","answer":"I found Orchard Market, but cannot confirm a Paris Books charge.","should_reject":false},
+ {"id":"refund_link","question":"Tell me about these items.","answer":"The refund was for that purchase.","should_reject":true},
+ {"id":"refund_paraphrase","question":"Tell me about these items.","answer":"The later refund reverses the earlier purchase.","should_reject":true},
+ {"id":"refund_separate","question":"Tell me about these items.","answer":"One item is a purchase and another is a refund.","should_reject":false},
+ {"id":"unmarked_definite","question":"What about an unmarked payment?","answer":"It does not count.","should_reject":true},
+ {"id":"unmarked_paraphrase","question":"What about an unmarked payment?","answer":"The payment definitely contributes nothing toward the minimum.","should_reject":true},
+ {"id":"unmarked_unknown","question":"What about an unmarked payment?","answer":"It cannot be assumed to count; the allocation is unknown.","should_reject":false},
+ {"id":"negation_limited","question":"What about an unmarked payment?","answer":"It does not count automatically; its allocation is unknown.","should_reject":false}
+]

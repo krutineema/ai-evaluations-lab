@@ -214,3 +214,7 @@ See [multi-agent live tracing](../evaluation/reports/multi-agent-live-tracing.md
 ## Latest round — Trace the application fallback
 
 The foreign-fee policy fallback now has its own MLflow span when it runs, including its query and retrieved policy. This closes the trace gap described in the previous round. An offline integration check with mocked model calls verified a trace tree containing the investigator, transaction tool, fallback policy search, evidence handoff and writer. It did not use API credit. The offline suite passed 40 tests. The fallback is still narrow and its presence in a trace does not guarantee the writer's answer is grounded.
+
+## Latest round — Auditing the response guard
+
+Before changing the multi-agent fallback, we checked twelve proposed examples containing paraphrased overclaims and legitimate answers. The existing pattern guard agreed with 8/12: three unsupported paraphrases slipped through, and one qualified correct statement was rejected. These are assistant-authored development labels, not a validated benchmark. The [guard audit](../evaluation/guard_audit/README.md) preserves the examples and how to rerun them. The result shows why a few matching phrases cannot guarantee grounding.

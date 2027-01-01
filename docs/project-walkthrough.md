@@ -274,3 +274,7 @@ Kruti labeled six new examples without suggested labels: two unacceptable and fo
 After addressing the three previously missed forms, we reran the same seven development questions once for each variant. Both explained the Paris Books fee; the single model supplied the transaction date itself, while the multi-agent investigator omitted it and the application filled it from the unique matching transaction. The multi-agent guard rejected the observed missing-merchant and refund-link claims and returned cautious fallbacks. It refused Sam's statement and said an unmarked payment's allocation was unknown.
 
 Single used 14,107 tokens and 21.2 seconds total; multi-agent used 19,616 tokens and 34.5 seconds total. These are one-run totals, not reliable quality, cost or latency estimates. No model judge or new holdout was used. The [comparison report](../evaluation/reports/missed-claims-comparison.md) records the answers and remaining limitations; the separate six-example user-labeled check was not a blind developer test.
+
+## Phase 7 — Initial offline regression workflow
+
+The plan's optional CI stage now has a small [GitHub Actions workflow](../.github/workflows/offline-tests.yml) for the standard-library test suite on Python 3.13 and 3.14. It requires no API key and makes no model or judge calls. The same suite was run locally; the workflow itself has not run on GitHub because nothing was pushed. It checks code regressions, not the quality or safety of generated answers. Further optional framework and CI experiments remain decisions for later.

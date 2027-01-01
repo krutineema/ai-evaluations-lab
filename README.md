@@ -32,3 +32,7 @@ This is an instructional prototype: policy search uses keyword overlap, the mode
 If the CLI reports a TLS certificate verification error on macOS and you installed Python from python.org, open Finder, go to `/Applications/Python 3.x/` for your Python version, and run `Install Certificates.command`. Restart the CLI afterward. This installs the certificate bundle Python uses to verify HTTPS; it does not require changing or sharing your API key. For other Python installations, use their documented certificate setup. Do not disable certificate verification.
 
 If the error says the hostname could not be resolved, check your internet connection and DNS, and any VPN, proxy, or network restrictions. A timeout may also indicate a network or proxy problem. An HTTP 401 or 429 means the API was reached; check your key configuration or account usage respectively. Never paste your API key into chat or diagnostic output.
+
+## Offline regression workflow
+
+The repository includes an [offline GitHub Actions workflow](.github/workflows/offline-tests.yml) that runs the standard-library unit tests on Python 3.13 and 3.14 when pushed, on pull requests, or manually. It does not call the assistant API, run LLM judges, or require an API key. The workflow has not run on GitHub until changes are pushed; publication and pushing remain your decision. It does not replace development-case review or a holdout evaluation.

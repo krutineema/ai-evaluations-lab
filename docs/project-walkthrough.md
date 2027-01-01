@@ -312,3 +312,9 @@ The [framework comparison and learning walkthrough](framework-comparison.md) sum
 Two new offline tests found that the multi-agent fallback could say two records had no established link even when an explicit link field was present, and could skip the foreign-fee policy fallback after an unsuccessful or irrelevant policy search. The first fallback now reports an explicit `related_transaction` reference when present. The second checks that a prior policy result actually contains an applicable foreign-fee policy for the uniquely matched transaction date before deciding not to search again.
 
 The tests failed on the previous implementation and passed after the fixes; the offline suite now passes 55 tests. This was an offline regression exercise, not a live or holdout comparison. See the [fallback regression report](../evaluation/reports/fallback-evidence-regressions.md).
+
+### Fallback fixes: repeated development comparison
+
+After the two evidence-fallback fixes, we reran the same seven v1.4 development questions once per variant. Both versions used the dated foreign-fee policy and gave the 2% rate, but both omitted the expected £100 purchase amount. The single answer also described the purchase ID as though it identified the fee; the multi-agent answer added an “abroad” condition not stated in the fictional policy. Both handled the other core examples without the previous unguarded missing-merchant or refund-link claims in this run. The two newly fixed fallback conditions themselves were exercised offline, not directly by these live questions.
+
+The single variant used 14,120 tokens and 23.4 seconds total; multi-agent used 19,729 tokens and 36.9 seconds. One run is not a reliable performance estimate, and no new holdout or model judge was used. See the [comparison report](../evaluation/reports/post-fallback-comparison.md).

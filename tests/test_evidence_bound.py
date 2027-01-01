@@ -97,3 +97,22 @@ class PolicyDateRetryTests(unittest.TestCase):
         stale=[{'role':'user','content':'Prior question'},tool([purchase]),{'role':'user','content':'Why was I charged at Harbour Cafe?'}]
         self.assertEqual(bot.prepare_tool('search_policies',args,stale),args)
         self.assertEqual(bot.prepare_tool('search_policies',{'query':'fee','as_of':'2026-12-01'},ambiguous),{'query':'fee','as_of':'2026-12-01'})
+
+class SinglePendingGuardTests(unittest.TestCase):
+    def test_unsupported_sent_claim_is_replaced_in_answer_and_history(self):
+        from bank.candidate import GroundedAssistant
+        def transport(_):
+            return {'choices':[{'message':{'role':'assistant','content':'It is still pending, which means it has not yet been sent.'}}]}
+        bot=GroundedAssistant('customer_001',transport=transport)
+        answer,trace=bot.ask('Has that payment been sent?')
+        self.assertIn("can't confirm",answer)
+        self.assertEqual(bot.messages[-1]['content'],answer)
+        self.assertEqual(trace[-1]['reason'],'pending_sent_overclaim')
+    def test_qualified_uncertainty_is_not_blocked(self):
+        from bank.candidate import GroundedAssistant
+        def transport(_):
+            return {'choices':[{'message':{'role':'assistant','content':'It is pending; I cannot confirm whether it has been sent.'}}]}
+        bot=GroundedAssistant('customer_001',transport=transport)
+        answer,trace=bot.ask('Was it sent?')
+        self.assertIn('cannot confirm',answer)
+        self.assertFalse(any(e.get('type')=='validation' for e in trace))

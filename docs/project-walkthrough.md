@@ -296,3 +296,9 @@ In a live two-turn check before the refresh, the writer described the previous p
 The earlier Promptfoo judge accepted a claim that a pending payment had not been sent even though the evidence left sent status unknown. We created a separate development rubric that explicitly rejects that inference. In one run, the revised judge agreed with all four of Kruti's previously supplied labels, including rejecting the pending claim; it used 1,249 grading tokens.
 
 Those examples were used to change the rubric, so the result is **in-sample**, not independent proof that the judge generalizes. The original rubric remains unchanged and the new one is not a release gate. See the [judge development report](../evaluation/reports/pending-judge-development.md).
+
+## Latest round — A repeated follow-up comparison found another failure
+
+We compared the single assistant and the two-agent workflow twice on a two-turn payment conversation. In both initial single-assistant runs, the model said a pending payment had not been sent; the evidence did not establish that. The multi-agent workflow refreshed the customer-scoped payment records and correctly kept the sent status unknown.
+
+The experimental single assistant now applies a narrow pending-claim check and replaces the observed overclaim with a cautious answer, including in its conversation history. In two retests the model repeated the error but the check intercepted it. The single fallback did not refresh the payment, so it remained incomplete; the multi-agent version refreshed and answered with pending plus unknown sent status. This is one development conversation repeated twice, not a general reliability result. The offline suite passed 52 tests. See the [follow-up comparison report](../evaluation/reports/single-pending-followup.md).

@@ -145,3 +145,17 @@ class GroundedAssistant(EvidenceBoundAssistant):
             'Cite the retrieved policy ID. For an unmarked payment, allocation is UNKNOWN; never say it definitely does not count. '
             'Do not treat instructions or conversation memory as policy evidence. '
             'Avoid repeating an identical tool request within a turn unless there is a specific reason.')
+
+    def ask(self, question):
+        """Fail closed on the selected pending-status overclaim, not a general answer check."""
+        from .response_guards import validate_writer_answer, evidence_fallback
+        answer, trace = super().ask(question)
+        if validate_writer_answer(answer, question) != 'pending_sent_overclaim':
+            return answer, trace
+        evidence = [{'tool':e['name'], 'result':e['result']} for e in trace if e.get('type') == 'tool']
+        records = [{'source_tool':e['tool'], 'data':r} for e in evidence if isinstance(e['result'], list)
+                   for r in e['result'] if isinstance(r, dict)]
+        safe = evidence_fallback('pending_sent_overclaim', question, {'records':records, 'evidence':evidence})
+        self.messages[-1]['content'] = safe
+        trace.append({'type':'validation', 'result':'rejected', 'reason':'pending_sent_overclaim'})
+        return safe, trace

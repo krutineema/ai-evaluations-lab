@@ -1,0 +1,11 @@
+description: Fresh grounding judge examples - human labels stored separately
+sharing: false
+prompts:
+  - '{{answer}}'
+providers:
+  - file://fresh_grounding_judge.py:call_api
+tests:
+  - file://fresh_grounding_judge.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

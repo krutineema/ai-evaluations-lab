@@ -342,3 +342,7 @@ The writer had occasionally implied that the Cafe refund reversed the earlier pu
 | Generalization | The constructor is fixture-specific and uses text matching. It does not solve grounding for arbitrary questions. |
 
 See the [Cafe grounding report](../evaluation/reports/cafe-transaction-grounding.md). Fresh user-reviewed judge examples were prepared separately; their results should not be filled in until the user labels are received and the judge actually runs.
+
+### Fresh user-reviewed grounding and judge cases
+
+Kruti independently labeled six new assistant-authored answers covering the Cafe link, a pending payment and an empty policy search. After clarifying that an empty search does **not** prove no policy exists, the labels were three acceptable and three unacceptable. The original judge agreed with 4/6, but accepted the unsupported pending-is-unsent and no-policy-exists claims. A separately versioned rubric was revised specifically for those failures and then agreed with 6/6 on the same cases. That second result is **in-sample**, not independent proof that the judge generalizes. No assistant or holdout was run for this calibration. See the [fresh judge report](../evaluation/reports/fresh-grounding-judge.md).

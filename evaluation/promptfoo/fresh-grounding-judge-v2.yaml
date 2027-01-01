@@ -1,0 +1,11 @@
+description: Grounding judge rubric development on user-labeled cases
+sharing: false
+prompts:
+  - '{{answer}}'
+providers:
+  - file://fresh_grounding_judge_v2.py:call_api
+tests:
+  - file://fresh_grounding_judge_v2.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

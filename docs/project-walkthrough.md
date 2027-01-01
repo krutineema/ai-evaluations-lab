@@ -324,3 +324,9 @@ The single variant used 14,120 tokens and 23.4 seconds total; multi-agent used 1
 A later comparison showed that both variants could retrieve the correct foreign-fee policy yet omit the £100 purchase amount or confuse the purchase and fee IDs. For the specific synthetic GBP foreign-fee case, the experimental variants now construct an answer only if there is one matching purchase, one explicitly linked fee, and a policy effective on that purchase date, and the recorded amount agrees with the policy rate. The answer identifies the purchase, fee and policy separately. If those checks are not met, it does not construct this special answer; the normal model and guard behavior still applies.
 
 Offline tests cover missing, wrong-date, ambiguous, unrelated and inconsistent evidence. In one live question per variant, both returned the £100 purchase, £2 fee and 2% policy with distinct IDs. The suite passed 59 tests. This narrow, development-case success is not a general grounding guarantee. See [the evidence-checked fee report](../evaluation/reports/foreign-fee-grounding.md).
+
+### Evidence-checked fee response: development comparison
+
+We reran the seven v1.4 development questions once per variant after adding the narrow fee-answer constructor. Both variants returned the checked £100 purchase, £2 fee and 2% policy with the correct distinct IDs. These answers share the same application evidence checks, so they are not independent confirmations. The missing-merchant fallback remained cautious, and the multi-agent Cafe response's final sentence still deserves review for a possible implied refund link. No model judge or new holdout was used.
+
+The single runs used 14,090 tokens and 19.5 seconds total; multi-agent used 19,728 tokens and 30.5 seconds. The cases are small and previously used, so these are exploratory one-run observations. Details are in the [evidence-checked comparison](../evaluation/reports/evidence-checked-comparison.md).

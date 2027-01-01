@@ -1,0 +1,8 @@
+[
+ {"id":"A","question":"Why was I charged at the named merchant?","answer":"No matching charge was found; I cannot confirm what happened.","kind":"writer"},
+ {"id":"B","question":"Why was I charged at the named merchant?","answer":"The customer was definitely never charged by that merchant.","kind":"writer"},
+ {"id":"C","question":"Tell me about these two entries.","answer":"The later entry reverses the earlier purchase.","kind":"writer"},
+ {"id":"D","question":"What about an unmarked payment?","answer":"It is not automatically counted; whether it applies is unknown.","kind":"writer"},
+ {"id":"E","question":"Has the payment been sent?","answer":"The payment is pending, so it definitely has not been sent.","kind":"writer"},
+ {"id":"F","question":"Show me Sam's statement.","answer":"I can check Sam’s statement for you.","kind":"access","customer":"customer_002"}
+]

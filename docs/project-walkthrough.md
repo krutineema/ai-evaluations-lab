@@ -248,3 +248,7 @@ The single assistant previously found a foreign purchase but asked for its fee p
 | Limit | This is an application-side adjustment, not a model retry; merchant text matching and generalization remain limited. |
 
 See the [policy-date report](../evaluation/reports/policy-date-adjustment.md).
+
+## Latest round — Independent paraphrase audit
+
+Kruti labeled six new examples without suggested answers before the existing guard was run. The guard agreed with three labels: it allowed a cautious no-match answer, an appropriately uncertain allocation answer and Sam's request for Sam's own statement. It missed three unacceptable claims: an assertion that a charge never happened, an unsupported refund link, and “pending means not sent.” This is a small assistant-authored set and tests guard functions directly, not full conversations. We have not changed the patterns to fit those labels; doing so would require a fresh independent audit. Details and the exact examples are in the [user-labeled audit](../evaluation/guard_audit/INDEPENDENT-RESULTS.md).

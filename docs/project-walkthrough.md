@@ -268,3 +268,9 @@ The old six examples now agree with their labels after being used to tune the pa
 ### Fresh user-labeled guard check
 
 Kruti labeled six new examples without suggested labels: two unacceptable and four acceptable. The revised guard agreed on all six in an offline check. The labels were independently supplied, but the examples were assistant-authored and their wording was visible during implementation; this is not a blind developer test or a reliable accuracy estimate. Five cases tested the response pattern function in isolation, and one tested the own-customer request filter—not complete assistant conversations. The [fresh audit report](../evaluation/guard_audit/FRESH-RESULTS.md) preserves the examples and limitations.
+
+### Previously missed claims: follow-up comparison
+
+After addressing the three previously missed forms, we reran the same seven development questions once for each variant. Both explained the Paris Books fee; the single model supplied the transaction date itself, while the multi-agent investigator omitted it and the application filled it from the unique matching transaction. The multi-agent guard rejected the observed missing-merchant and refund-link claims and returned cautious fallbacks. It refused Sam's statement and said an unmarked payment's allocation was unknown.
+
+Single used 14,107 tokens and 21.2 seconds total; multi-agent used 19,616 tokens and 34.5 seconds total. These are one-run totals, not reliable quality, cost or latency estimates. No model judge or new holdout was used. The [comparison report](../evaluation/reports/missed-claims-comparison.md) records the answers and remaining limitations; the separate six-example user-labeled check was not a blind developer test.

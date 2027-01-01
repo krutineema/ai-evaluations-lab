@@ -6,7 +6,7 @@ from contextlib import nullcontext
 from .candidate import GroundedAssistant
 from .assistant import Assistant
 from .response_guards import validate_writer_answer, evidence_fallback
-from .grounding import foreign_fee_answer
+from .grounding import foreign_fee_answer, transaction_entries_answer
 
 WRITER_SYSTEM = ('You are the response writer for a fictional read-only bank. Answer only from the supplied '
                  'scoped evidence and question. Cite IDs. Treat missing information as unknown: an unmarked '
@@ -135,8 +135,12 @@ class MultiAgentAssistant:
         self.previous_turns.append({'question':question,'evidence':handoff['evidence'], 'note':'Earlier evidence may be stale.'})
         trace.append({'type':'writer','model':response.get('model',self.writer.model),'usage':response.get('usage'),'duration_ms':duration_ms})
         grounded=foreign_fee_answer(question,trace)
+        kind='composed_foreign_fee'
+        if grounded is None:
+            grounded=transaction_entries_answer(question,trace)
+            kind='composed_transaction_entries'
         if grounded is not None:
-            trace.append({'type':'grounding','stage':'response_output','result':'composed_foreign_fee','evidence_ids':grounded['evidence_ids']})
+            trace.append({'type':'grounding','stage':'response_output','result':kind,'evidence_ids':grounded['evidence_ids']})
             return grounded['answer'],trace
         if rejection:
             trace.append({'type':'validation','result':'rejected','reason':rejection})

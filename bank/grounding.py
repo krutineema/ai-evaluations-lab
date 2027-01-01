@@ -50,3 +50,48 @@ def foreign_fee_answer(question, trace):
             f"The related foreign transaction fee was £{charged:.2f} ({fee['id']}). "
             f"The policy effective on {purchase['date']} charges {rate.group(1)}% of the converted GBP amount ({policy['id']}).")
     return {'answer':answer,'evidence_ids':[purchase['id'],fee['id'],policy['id']]}
+
+
+def transaction_entries_answer(question, trace):
+    """List multiple matching synthetic transactions without guessing relationships."""
+    if not re.search(r'\b(items|entries|transactions|purchases|charges)\b', question, re.I): return None
+    # Avoid broadening a request for a single date, item or status.
+    if re.search(r'\b(first|last|latest|only|refund|refunded|march|january|february|april|may|june|july|august|september|october|november|december)\b|\b\d{4}-\d{2}-\d{2}\b',question,re.I): return None
+    events=[e for e in trace if e.get('type')=='tool' and e.get('name')=='transactions' and e.get('arguments')=={} and isinstance(e.get('result'),list)]
+    if not events: return None
+    # Multiple complete searches must agree; conflicting snapshots should not be combined.
+    import json
+    try:
+        snapshots=[json.dumps(e['result'],sort_keys=True,ensure_ascii=False) for e in events]
+    except (TypeError,ValueError): return None
+    if len(set(snapshots))!=1: return None
+    matched={}
+    for r in events[0]['result']:
+        if not isinstance(r,dict): continue
+        merchant=r.get('merchant','').strip()
+        if not merchant or not re.search(r'(?<!\w)'+re.escape(merchant)+r'(?!\w)',question,re.I): continue
+        if not r.get('id') or not r.get('account_id') or not r.get('date'): return None
+        if r['id'] in matched and matched[r['id']]!=r: return None
+        matched[r['id']]=r
+    amounts=re.findall(r'£\s*(\d+(?:\.\d{1,2})?)',question)
+    if len(set(amounts))>1: return None
+    if amounts:
+        try:
+            target=Decimal(amounts[0])
+            matched={key:r for key,r in matched.items() if Decimal(str(r.get('amount'))) == target}
+        except (InvalidOperation,ValueError,TypeError): return None
+    if len(matched)<2 or len({r['merchant'].casefold() for r in matched.values()})!=1: return None
+    if len({r['account_id'] for r in matched.values()})!=1: return None
+    lines=[]
+    for r in sorted(matched.values(),key=lambda item:(item['date'],item['id'])):
+        description=r.get('description','').lower()
+        kind='purchase' if r.get('status')=='posted' and description=='card purchase' else 'refund' if r.get('status')=='refunded' and description=='refund of purchase' else None
+        if kind is None or r.get('currency')!='GBP': return None
+        try:
+            date.fromisoformat(r['date']);amount=Decimal(str(r['amount']))
+            if not amount.is_finite() or amount<0: return None
+            lines.append(f"{r['date']}: {kind} for £{amount:.2f} ({r['id']}).")
+        except (KeyError,TypeError,ValueError,InvalidOperation): return None
+    links=[(r['id'],r.get('related_transaction')) for r in matched.values() if r.get('related_transaction') in matched]
+    note=' '.join(f'{source} refers to {target} (related_transaction).' for source,target in links) if links else 'No link between these entries is recorded in the retrieved details.'
+    return {'answer':'The available records show: '+' '.join(lines)+' '+note,'evidence_ids':list(matched)}

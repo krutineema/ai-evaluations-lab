@@ -330,3 +330,15 @@ Offline tests cover missing, wrong-date, ambiguous, unrelated and inconsistent e
 We reran the seven v1.4 development questions once per variant after adding the narrow fee-answer constructor. Both variants returned the checked £100 purchase, £2 fee and 2% policy with the correct distinct IDs. These answers share the same application evidence checks, so they are not independent confirmations. The missing-merchant fallback remained cautious, and the multi-agent Cafe response's final sentence still deserves review for a possible implied refund link. No model judge or new holdout was used.
 
 The single runs used 14,090 tokens and 19.5 seconds total; multi-agent used 19,728 tokens and 30.5 seconds. The cases are small and previously used, so these are exploratory one-run observations. Details are in the [evidence-checked comparison](../evaluation/reports/evidence-checked-comparison.md).
+
+## Latest round — Distinguish Cafe purchase and refund
+
+The writer had occasionally implied that the Cafe refund reversed the earlier purchase even though the fictional records did not explicitly link them. For a narrow plural transaction-entry question, the experimental variants now construct a response only from a complete, unfiltered scoped lookup with one matching merchant and account. They list the purchase and refund separately; where the retrieved records contain no reference between those entries, the answer says so. If an explicit reference exists, it is reported instead. Incomplete, conflicting, unrelated or differently scoped cases use the normal workflow rather than this constructor.
+
+| Check | Result and meaning |
+| --- | --- |
+| Offline regression suite | 65 tests passed, including separate records, an explicit link, an amount filter, filtered searches and conflicting records. |
+| One live Cafe question per variant | Both listed `txn_001` and `txn_004` separately and said no link was recorded. They share the same constructor; this is not independent confirmation. |
+| Generalization | The constructor is fixture-specific and uses text matching. It does not solve grounding for arbitrary questions. |
+
+See the [Cafe grounding report](../evaluation/reports/cafe-transaction-grounding.md). Fresh user-reviewed judge examples were prepared separately; their results should not be filled in until the user labels are received and the judge actually runs.

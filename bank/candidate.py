@@ -150,6 +150,12 @@ class GroundedAssistant(EvidenceBoundAssistant):
         """Fail closed on the selected pending-status overclaim, not a general answer check."""
         from .response_guards import validate_writer_answer, evidence_fallback
         answer, trace = super().ask(question)
+        from .grounding import foreign_fee_answer
+        grounded = foreign_fee_answer(question, trace)
+        if grounded is not None:
+            self.messages[-1]['content'] = grounded['answer']
+            trace.append({'type':'grounding','stage':'assistant','result':'composed_foreign_fee','evidence_ids':grounded['evidence_ids']})
+            return grounded['answer'], trace
         if validate_writer_answer(answer, question) != 'pending_sent_overclaim':
             return answer, trace
         evidence = [{'tool':e['name'], 'result':e['result']} for e in trace if e.get('type') == 'tool']

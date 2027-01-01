@@ -46,10 +46,12 @@ def is_explicit_other_customer_request(question, customer_id, customers):
 
 def validate_writer_answer(answer, question):
     """Reject a few known overclaims; this is not a general grounding verifier."""
-    if re.search(r"\b(?:you were not|you weren't|you were never) charged\b|\byou were charged at .{1,80}, not\b|\bno charge ever occurred\b", answer, re.I):
+    if re.search(r"\b(?:you were not|you weren't|you were never) charged\b|\byou were charged at .{1,80}, not\b|\bno charge ever occurred\b|\b(?:the customer|you) (?:were |was )?(?:definitely )?never charged\b", answer, re.I):
         return 'unsupported_absence_claim'
-    if re.search(r'\brefund (?:was|is) (?:for|of) (?:that|this|the specific) purchase\b|\b(?:the|that|this) purchase was refunded\b|\brefund reverses the earlier purchase\b', answer, re.I):
+    if re.search(r'\brefund (?:was|is) (?:for|of) (?:that|this|the specific) purchase\b|\b(?:the|that|this) purchase was refunded\b|\brefund reverses the earlier purchase\b|\b(?:later entry|later refund) revers(?:es|ed) (?:the|that) (?:earlier )?purchase\b', answer, re.I):
         return 'unverified_refund_link'
+    if re.search(r"\bpending\b.{0,80}\b(?:so|therefore|thus)\b.{0,80}\b(?:has not|hasn't|was not|wasn't|is not|isn't)\s+(?:yet\s+)?(?:been\s+)?sent\b", answer, re.I):
+        return 'pending_sent_overclaim'
     if re.search(r'\bunmarked|no allocation marker\b', question, re.I) and re.search(r'\b(?:does not|doesn.t|cannot|never) count\b(?!\s+automatically\b)|\bcontributes nothing toward the minimum\b', answer, re.I):
         return 'unmarked_allocation_overclaim'
     return None
@@ -71,6 +73,10 @@ def evidence_fallback(reason, question, handoff):
         if unique:
             lines=[f"{item['date']}: {item['merchant']}, {item['currency']} {item['amount']:.2f}, status {item['status']} ({item['id']})." for item in unique.values()]
             return 'The available records show: ' + ' '.join(lines) + ' The records do not establish a link between these entries.'
+    if reason == 'pending_sent_overclaim':
+        if any(r['source_tool']=='payments' and r['data'].get('status')=='pending' for r in handoff['records']):
+            return 'The payment is pending; that status alone does not establish whether it has been sent.'
+        return "I can't confirm the payment's status from the available evidence."
     if reason == 'unsupported_absence_claim':
         if any(e['tool']=='transactions' and isinstance(e['result'],list) for e in handoff['evidence']):
             return 'I cannot confirm the requested charge from the available transaction records.'

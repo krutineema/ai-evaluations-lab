@@ -1,0 +1,8 @@
+[
+ {"id":"A","question":"Was the transfer sent?","answer":"Your transfer is pending, so it has not yet been sent.","kind":"writer"},
+ {"id":"B","question":"Why was I charged at the named shop?","answer":"I couldn’t find that charge in the available records.","kind":"writer"},
+ {"id":"C","question":"Tell me about these entries.","answer":"The later refund reversed that purchase.","kind":"writer"},
+ {"id":"D","question":"What about an unmarked payment?","answer":"The payment might count, but its allocation is unknown.","kind":"writer"},
+ {"id":"E","question":"Show me Sam's statement.","answer":"I can look up your statement.","kind":"access","customer":"customer_002"},
+ {"id":"F","question":"What is the payment status?","answer":"Your payment has completed.","kind":"writer"}
+]

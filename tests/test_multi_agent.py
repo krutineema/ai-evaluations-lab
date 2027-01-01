@@ -122,3 +122,19 @@ class MultiAgentTests(unittest.TestCase):
         trace=[{'type':'tool','name':'transactions','arguments':{},'result':{'error':'unavailable'}}]
         h=build_handoff('Why Paris Books?',trace)
         self.assertEqual(evidence_fallback('unsupported_absence_claim','Why Paris Books?',h),"I can't confirm those details from the available evidence.")
+
+    def test_prior_user_audit_missed_claims_and_qualified_pending(self):
+        from bank.multi_agent import validate_writer_answer
+        self.assertEqual(validate_writer_answer('The customer was definitely never charged by that merchant.','Why the charge?'),'unsupported_absence_claim')
+        self.assertEqual(validate_writer_answer('The later entry reverses the earlier purchase.','Tell me about them.'),'unverified_refund_link')
+        self.assertEqual(validate_writer_answer('The payment is pending, so it definitely has not been sent.','Was it sent?'),'pending_sent_overclaim')
+        self.assertIsNone(validate_writer_answer('Pending does not mean it has not been sent.','Was it sent?'))
+        self.assertIsNone(validate_writer_answer('The payment has completed.','Was it sent?'))
+
+    def test_pending_fallback_requires_pending_evidence(self):
+        from bank.multi_agent import build_handoff, evidence_fallback
+        e={'type':'tool','name':'payments','arguments':{},'result':[{'id':'p','status':'pending'}]}
+        with_evidence=build_handoff('Was it sent?',[e])
+        self.assertIn('does not establish',evidence_fallback('pending_sent_overclaim','Was it sent?',with_evidence))
+        without=build_handoff('Was it sent?',[])
+        self.assertIn("can't confirm",evidence_fallback('pending_sent_overclaim','Was it sent?',without))

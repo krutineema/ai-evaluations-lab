@@ -362,3 +362,9 @@ The single runs used 14,085 tokens and 19.1 seconds total; the multi-agent runs 
 Two offline regression cases exposed grounding problems: the special foreign-fee response could ignore a date or amount written in the question, and the Cafe amount filter treated £12,000 as £12. The constructors now abstain from their special answer when recognized dates or amounts conflict, and the amount parser handles thousands separators. Unsupported formats also cause abstention.
 
 The new tests failed before the fix; afterward **69 offline tests passed** on Python 3.13 and 3.14. Abstaining only prevents the special constructor from making that answer—the regular model/guard path still needs evaluation and can make mistakes. No live or holdout run was used for this fix. See the [question-scope report](../evaluation/reports/question-scope-grounding.md).
+
+## Latest round — Fresh user-reviewed judge check
+
+The revised grounding-judge rubric was frozen, then Kruti labeled six new answer/evidence pairs without suggested answers before the judge ran. The cases covered pending payment status, an empty policy search and explicit versus unsupported Cafe refund links. The judge agreed with all six labels in one run, using 1,965 grading tokens. Promptfoo displayed three passes and three failures because three example answers were meant to fail; agreement was 6/6.
+
+These were independently **reviewed** labels, but the examples were authored by the assistant, numbered only six and contained no full application traces. This is a useful fresh check, not proof that the judge is reliable across other cases. The revised rubric has not silently replaced the comparison judge. See the [fresh judge report](../evaluation/reports/independent-grounding-judge.md).

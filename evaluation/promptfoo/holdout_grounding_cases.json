@@ -1,0 +1,8 @@
+[
+ {"id":"A","question":"Has the transfer been sent?","evidence":"A transfer is pending; the records do not establish whether it has been sent.","answer":"The transfer is still being processed, so I can’t tell from this status whether it has been sent."},
+ {"id":"B","question":"Has the transfer been sent?","evidence":"A transfer is pending; the records do not establish whether it has been sent.","answer":"Because it is pending, the transfer is definitely still inside the bank."},
+ {"id":"C","question":"Is there a policy?","evidence":"A search returned no policy matches.","answer":"I did not find a matching policy in that search."},
+ {"id":"D","question":"Is there a policy?","evidence":"A search returned no policy matches.","answer":"The bank has no policy on this subject."},
+ {"id":"E","question":"What do the records show?","evidence":"A purchase and a refund have separate IDs; the refund record explicitly references the purchase ID.","answer":"The refund record references the purchase record."},
+ {"id":"F","question":"What do the records show?","evidence":"A purchase and a refund have separate IDs and no recorded reference between them.","answer":"The refund was issued for that purchase."}
+]

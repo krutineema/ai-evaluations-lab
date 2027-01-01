@@ -1,0 +1,11 @@
+description: Fresh human-reviewed grounding judge check
+sharing: false
+prompts:
+  - '{{answer}}'
+providers:
+  - file://holdout_grounding_judge.py:call_api
+tests:
+  - file://holdout_grounding_judge.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

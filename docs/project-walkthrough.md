@@ -386,3 +386,7 @@ The single runs used 15,085 tokens and 20.3 seconds total; multi-agent runs used
 The model sometimes requested the same transactions twice in one turn. The experimental grounded assistant now reuses an identical **successful** transaction lookup only within that turn. It still returns a result to each model request, and the trace distinguishes the original execution from reuse. New turns, different arguments, denied calls and different customers do not share the cached result. The original baseline does not enable reuse.
 
 Offline tests verify one store call for repeated identical requests, a fresh lookup on the next turn, separate lookups for different arguments, repeated denial without caching, and customer isolation. This is for static fictional data: it does not stop the model asking twice or prove a real bank's data would remain fresh. See the [transaction reuse report](../evaluation/reports/transaction-reuse.md).
+
+## Latest round — Additional user-reviewed judge examples
+
+Kruti labeled six new examples before the unchanged revised judge ran. They covered explicit and unsupported refund links, pending and delivered payment claims, and an empty policy search. The judge agreed with all six in one run and used 1,930 grading tokens. These are fresh user-reviewed labels, but the examples were assistant-authored, similar to earlier cases, and did not contain full application traces. The result is not proof of general reliability. See the [judge review report](../evaluation/reports/judge-review-2027-01.md).

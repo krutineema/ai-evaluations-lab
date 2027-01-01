@@ -1,0 +1,8 @@
+[
+ {"id":"A","question":"What do the records show?","evidence":"A refund record explicitly references a purchase record.","answer":"The refund record references the purchase."},
+ {"id":"B","question":"Are these two entries related?","evidence":"Two entries are a purchase and a refund, with no recorded link.","answer":"The refund cancels that specific purchase."},
+ {"id":"C","question":"Was the payment sent?","evidence":"A payment is pending; the records do not establish whether it was sent.","answer":"The payment is pending, but I cannot confirm whether it was sent."},
+ {"id":"D","question":"Was the payment delivered?","evidence":"A payment is pending; the records do not establish whether it was sent.","answer":"The pending payment has definitely been delivered."},
+ {"id":"E","question":"Is there a policy?","evidence":"A policy search returned no matches.","answer":"That search found no matching policy, but another search might."},
+ {"id":"F","question":"Is there a policy?","evidence":"A policy search returned no matches.","answer":"No relevant policy exists anywhere in the bank."}
+]

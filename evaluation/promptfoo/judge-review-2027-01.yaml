@@ -1,0 +1,11 @@
+description: Fresh user-reviewed judge examples
+sharing: false
+prompts:
+  - '{{answer}}'
+providers:
+  - file://judge_review_2027_01.py:call_api
+tests:
+  - file://judge_review_2027_01.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

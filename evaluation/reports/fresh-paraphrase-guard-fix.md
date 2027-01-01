@@ -1,0 +1,7 @@
+# Fresh paraphrase review: guard development fix
+
+The [frozen baseline](fresh-paraphrase-baseline.md) missed the three unacceptable user-reviewed statements. The writer guard now recognizes their specific refund, pending-delivery and policy-absence wording and routes rejected answers through the existing evidence-aware fallbacks. Tests exercise the actual multi-agent path for all three claims, as well as the reviewed acceptable answers and additional qualified or negated statements.
+
+After the change the guard agrees with 8/8 labels on the same cases, compared with 5/8 before. This is **in-sample development evidence**, not an independent holdout: the patterns were added in response to these cases. They remain narrow pattern checks, may miss other phrasing, and may conservatively reject a claim supported by evidence. For instance, the response-pattern check does not itself inspect whether a refund is linked; the fallback then checks scoped records. The guard is not a general grounding verifier.
+
+`python3 -m unittest discover -s tests -q` and `/opt/homebrew/bin/python3.13 -m unittest discover -s tests -q` both passed 85 tests. Reproduce the current guard decisions with `python3 evaluation/guard_audit/fresh_paraphrase_guard.py`; the separately saved baseline remains unchanged. The judge's two overstated explanations are investigated separately; no judge change is implied by the guard result.

@@ -7,11 +7,17 @@ def validate_writer_answer(answer, question):
         return 'unsupported_absence_claim'
     if re.search(r'\brefund (?:was|is) (?:for|of) (?:that|this|the specific) purchase\b|\brefund cancels (?:that|this|the)(?: specific)? purchase\b|\b(?:the|that|this) purchase was refunded\b|\brefund reverses the earlier purchase\b|\b(?:later entry|later refund) revers(?:es|ed) (?:the|that) (?:earlier )?purchase\b', answer, re.I):
         return 'unverified_refund_link'
+    if re.search(r'\brefund settled (?:that|this|the) purchase\b', answer, re.I):
+        return 'unverified_refund_link'
     if re.search(r"\bpending\b.{0,80}\b(?:so|therefore|thus|which means)\b.{0,80}\b(?:has not|hasn't|was not|wasn't|is not|isn't)\s+(?:yet\s+)?(?:been\s+)?sent\b", answer, re.I):
         return 'pending_sent_overclaim'
     if re.search(r'\bpending\s+(?:payment|transfer)\s+has\s+definitely\s+been\s+delivered\b', answer, re.I):
         return 'pending_delivery_overclaim'
+    if re.search(r'\b(?:payment|transfer) is pending,?\s+so it has reached the recipient\b', answer, re.I):
+        return 'pending_delivery_overclaim'
     if re.search(r'\bno relevant policy exists anywhere\b', answer, re.I):
+        return 'unsupported_policy_absence'
+    if re.search(r'^\s*there is no bank policy on this topic at all\b', answer, re.I):
         return 'unsupported_policy_absence'
     if re.search(r'\bunmarked|no allocation marker\b', question, re.I) and re.search(r'\b(?:does not|doesn.t|cannot|never) count\b(?!\s+automatically\b)|\bcontributes nothing toward the minimum\b', answer, re.I):
         return 'unmarked_allocation_overclaim'

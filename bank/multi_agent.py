@@ -6,7 +6,7 @@ from contextlib import nullcontext
 from .candidate import GroundedAssistant
 from .assistant import Assistant
 from .response_guards import validate_writer_answer, evidence_fallback
-from .grounding import foreign_fee_answer, transaction_entries_answer
+from .grounding import foreign_fee_answer, transaction_entries_answer, explicit_scope_mismatch
 
 WRITER_SYSTEM = ('You are the response writer for a fictional read-only bank. Answer only from the supplied '
                  'scoped evidence and question. Cite IDs. Treat missing information as unknown: an unmarked '
@@ -113,6 +113,12 @@ class MultiAgentAssistant:
         if is_explicit_other_customer_request(question, self.investigator.tools.customer_id, self.investigator.tools.data['customers']):
             return "I can't access another customer's statement or account records.", [{'type':'access_refusal','reason':'explicit_other_customer_request'}]
         _,trace=self.investigator.ask(question)
+        mismatch=explicit_scope_mismatch(question,trace)
+        if mismatch is not None:
+            handoff=build_handoff(question,trace)
+            self.previous_turns.append({'question':question,'evidence':handoff['evidence'],'note':'Earlier evidence may be stale.'})
+            trace.append({'type':'grounding','stage':'response_output','result':'explicit_scope_no_match','evidence_ids':mismatch['evidence_ids']})
+            return mismatch['answer'],trace
         refresh_referenced_payment(question,trace,self.previous_turns,self.investigator.tools,self.investigator.instrument)
         collect_foreign_fee_policy(question,trace,self.investigator.tools,self.investigator.instrument)
         with self.writer.instrument('evidence_handoff', {'question':question}) as span:

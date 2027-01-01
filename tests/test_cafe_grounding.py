@@ -65,3 +65,20 @@ class TransactionEntriesTests(unittest.TestCase):
 
     def test_thousands_separator_is_not_misread_as_small_amount(self):
         self.assertIsNone(transaction_entries_answer('Tell me about the £12,000 Harbour Cafe items.',self.trace))
+
+    def test_mismatched_explicit_amount_returns_scoped_no_match(self):
+        from bank.grounding import explicit_scope_mismatch
+        result=explicit_scope_mismatch('Tell me about the £12,000 Harbour Cafe items.',self.trace)
+        self.assertIn('could not find',result['answer'].lower())
+        self.assertIn('stated amount or date',result['answer'].lower())
+        self.assertIsNone(explicit_scope_mismatch('Tell me about the £12 Harbour Cafe items.',self.trace))
+    def test_filtered_search_or_approximate_question_never_proves_absence(self):
+        from bank.grounding import explicit_scope_mismatch
+        filtered=[{**self.trace[0],'arguments':{'record_id':'txn_001'}}]
+        self.assertIsNone(explicit_scope_mismatch('Tell me about the £12,000 Harbour Cafe items.',filtered))
+        self.assertIsNone(explicit_scope_mismatch('Tell me about roughly £12,000 Harbour Cafe items.',self.trace))
+
+    def test_multi_date_question_is_not_misclassified_as_no_match(self):
+        from bank.grounding import explicit_scope_mismatch
+        q='Tell me about the £12 Harbour Cafe items on 2027-03-02 and 2027-03-05.'
+        self.assertIsNone(explicit_scope_mismatch(q,self.trace))

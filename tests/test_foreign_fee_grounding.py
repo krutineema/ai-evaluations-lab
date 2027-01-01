@@ -57,3 +57,29 @@ class ForeignFeeGroundingTests(unittest.TestCase):
         self.assertIsNone(foreign_fee_answer('Why the £2 Paris Books fee on 04/03/2027?',self.trace))
         self.assertIsNotNone(foreign_fee_answer('Why the £2 fee on my £100 Paris Books purchase on 4 March 2027?',self.trace))
         self.assertIsNone(foreign_fee_answer('Why the £2.999 Paris Books fee?',self.trace))
+
+    def test_explicit_date_mismatch_produces_scoped_no_match_not_other_date(self):
+        from bank.grounding import explicit_scope_mismatch
+        result=explicit_scope_mismatch('Why was I charged £2 at Paris Books on 2027-03-05?',self.trace[:1])
+        self.assertIn('could not find',result['answer'].lower())
+        self.assertNotIn('2027-03-04',result['answer'])
+        self.assertIsNone(explicit_scope_mismatch('Why was I charged £2 at Paris Books on 2027-03-04?',self.trace[:1]))
+    def test_both_workflows_stop_on_mismatched_question_before_final_writer(self):
+        from bank.candidate import GroundedAssistant
+        from bank.multi_agent import MultiAgentAssistant
+        def make_investigator():
+            calls=[]
+            def transport(_):
+                calls.append(1)
+                if len(calls)==1:
+                    return {'choices':[{'message':{'role':'assistant','content':None,'tool_calls':[{'id':'a','type':'function','function':{'name':'transactions','arguments':'{}'}}]}}]}
+                return {'choices':[{'message':{'role':'assistant','content':'You were charged on March 5.'}}]}
+            return transport
+        question='Why was I charged £2 at Paris Books on 2027-03-05?'
+        bot=GroundedAssistant('customer_001',transport=make_investigator())
+        answer,trace=bot.ask(question)
+        self.assertIn('could not find',answer.lower());self.assertEqual(bot.messages[-1]['content'],answer)
+        def never(_): self.fail('Writer should not receive a mismatched scope')
+        answer,trace=MultiAgentAssistant('customer_001',investigation_transport=make_investigator(),writer_transport=never).ask(question)
+        self.assertIn('could not find',answer.lower())
+        self.assertFalse(any(e.get('name')=='search_policies' for e in trace))

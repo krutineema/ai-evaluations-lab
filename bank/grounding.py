@@ -125,3 +125,54 @@ def transaction_entries_answer(question, trace):
     links=[(r['id'],r.get('related_transaction')) for r in matched.values() if r.get('related_transaction') in matched]
     note=' '.join(f'{source} refers to {target} (related_transaction).' for source,target in links) if links else 'I cannot confirm whether these entries are linked.'
     return {'answer':'The available records show: '+' '.join(lines)+' '+note,'evidence_ids':list(matched)}
+
+
+def explicit_scope_mismatch(question, trace):
+    """Report a narrow no-match only after a complete customer-scoped lookup."""
+    import json
+    if re.search(r'\b(roughly|around|approximately|near|between|before|after|since|until)\b',question,re.I): return None
+    if re.search(r'\b\d{1,4}/\d{1,2}/\d{1,4}\b',question): return None
+    iso_dates=re.findall(r'\b\d{4}-\d{2}-\d{2}\b',question)
+    month_names='january|february|march|april|may|june|july|august|september|october|november|december'
+    named_dates=re.findall(r'\b(?:'+month_names+r')\s+\d{1,2}(?:st|nd|rd|th)?\b|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:'+month_names+r')\b',question,re.I)
+    years=re.findall(r'\b(?:19|20)\d{2}\b',question)
+    if len(iso_dates)+len(named_dates)>1 or len(set(years))>1: return None
+    amounts=_question_pound_amounts(question)
+    if amounts is None: return None
+    has_date=bool(re.search(r'\b(?:19|20)\d{2}\b|\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b',question,re.I))
+    if not amounts and not has_date: return None
+    events=[e for e in trace if e.get('type')=='tool' and e.get('name')=='transactions' and e.get('arguments')=={} and isinstance(e.get('result'),list)]
+    if not events: return None
+    try:
+        if len({json.dumps(e['result'],sort_keys=True,ensure_ascii=False) for e in events})!=1: return None
+    except (TypeError,ValueError): return None
+    records=[r for r in events[0]['result'] if isinstance(r,dict)]
+    matches={}
+    for r in records:
+        merchant=r.get('merchant','').strip()
+        if merchant and r.get('id') and re.search(r'(?<!\w)'+re.escape(merchant)+r'(?!\w)',question,re.I):
+            if r['id'] in matches and matches[r['id']]!=r: return None
+            matches[r['id']]=r
+    if not matches or len({r['merchant'].casefold() for r in matches.values()})!=1: return None
+    if any(not r.get('account_id') for r in matches.values()) or len({r['account_id'] for r in matches.values()})!=1: return None
+    related=[r for r in records if r.get('related_transaction') in matches and r.get('account_id') in {x['account_id'] for x in matches.values()}]
+    candidates=list(matches.values())+related
+    try:
+        if any(not r.get('id') or not r.get('date') for r in candidates): return None
+        if amounts and any(r.get('currency')!='GBP' for r in candidates): return None
+        values=[Decimal(str(r['amount'])) for r in candidates] if amounts else []
+        if any(not value.is_finite() for value in values): return None
+        dates=[date.fromisoformat(r['date']) for r in candidates]
+    except (KeyError,ValueError,TypeError,InvalidOperation): return None
+    # A single amount and date must agree on at least one record. For several
+    # amounts, accept separate explicitly related records; ambiguity abstains.
+    amount_ok=not amounts or all(a in values for a in amounts)
+    date_ok=not has_date or any(_question_date_matches(question,d) for d in dates)
+    if len(amounts)==1 and has_date:
+        matching=any(value==amounts[0] and _question_date_matches(question,d) for value,d in zip(values,dates))
+    else:
+        matching=amount_ok and date_ok
+    if matching: return None
+    merchant=next(iter(matches.values()))['merchant']
+    return {'answer':f'I could not find a {merchant} transaction matching the stated amount or date in the available records. Please check those details.',
+            'evidence_ids':list(matches)}

@@ -116,3 +116,16 @@ class SinglePendingGuardTests(unittest.TestCase):
         answer,trace=bot.ask('Was it sent?')
         self.assertIn('cannot confirm',answer)
         self.assertFalse(any(e.get('type')=='validation' for e in trace))
+
+class MismatchedPolicyDateTests(unittest.TestCase):
+    def test_policy_lookup_is_blocked_when_requested_date_does_not_match_record(self):
+        from bank.store import BankTools
+        bot=EvidenceBoundAssistant('customer_001')
+        records=BankTools('customer_001').transactions()
+        msgs=[{'role':'user','content':'Why was I charged £2 at Paris Books on 2027-03-05?'},
+              {'role':'assistant','content':None,'tool_calls':[{'id':'tx','type':'function','function':{'name':'transactions','arguments':'{}'}}]},
+              {'role':'tool','tool_call_id':'tx','content':json.dumps(records)}]
+        args={'query':'foreign transaction fee'}
+        self.assertEqual(bot.prepare_tool('search_policies',args,msgs),args)
+        self.assertFalse(bot.authorize_tool('search_policies',{'query':'foreign transaction fee','as_of':'2027-03-04'},msgs))
+        self.assertFalse(bot.authorize_tool('search_policies',{'query':'foreign transaction fee','as_of':'2027-03-05'},msgs))

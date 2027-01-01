@@ -59,9 +59,32 @@ class AllocationAssistant(FocusedAssistant):
 
 class EvidenceBoundAssistant(AllocationAssistant):
     """Restrict model-selected policy dates to the question or a matching transaction."""
+    def _current_scope_mismatch(self, messages):
+        """Reconstruct current-turn transaction calls for the scoped no-match check."""
+        import json
+        from .grounding import explicit_scope_mismatch
+        start=next((i for i in range(len(messages)-1,-1,-1) if messages[i].get('role')=='user'),None)
+        if start is None: return False
+        calls={}
+        for msg in messages[start+1:]:
+            if msg.get('role')!='assistant': continue
+            for call in msg.get('tool_calls') or []:
+                function=call.get('function',{})
+                if function.get('name')!='transactions': continue
+                try: args=json.loads(function.get('arguments','{}'))
+                except (TypeError,ValueError): continue
+                if isinstance(args,dict): calls[call.get('id')]=args
+        trace=[]
+        for msg in messages[start+1:]:
+            if msg.get('role')!='tool' or msg.get('tool_call_id') not in calls: continue
+            try: result=json.loads(msg.get('content','null'))
+            except (TypeError,ValueError): continue
+            trace.append({'type':'tool','name':'transactions','arguments':calls[msg['tool_call_id']],'result':result})
+        return explicit_scope_mismatch(messages[start].get('content') or '',trace) is not None
+
     def prepare_tool(self, name, args, messages):
         """Supply a missing date only for one transaction matched in the current turn."""
-        if name != 'search_policies' or args.get('as_of'):
+        if name != 'search_policies' or args.get('as_of') or self._current_scope_mismatch(messages):
             return args
         import json
         import re
@@ -94,6 +117,8 @@ class EvidenceBoundAssistant(AllocationAssistant):
     def authorize_tool(self, name, args, messages):
         if name != 'search_policies':
             return True
+        if self._current_scope_mismatch(messages):
+            return False
         import json
         import re
         from datetime import date
@@ -150,9 +175,12 @@ class GroundedAssistant(EvidenceBoundAssistant):
         """Fail closed on the selected pending-status overclaim, not a general answer check."""
         from .response_guards import validate_writer_answer, evidence_fallback
         answer, trace = super().ask(question)
-        from .grounding import foreign_fee_answer, transaction_entries_answer
-        grounded = foreign_fee_answer(question, trace)
-        kind = 'composed_foreign_fee'
+        from .grounding import foreign_fee_answer, transaction_entries_answer, explicit_scope_mismatch
+        grounded = explicit_scope_mismatch(question, trace)
+        kind = 'explicit_scope_no_match'
+        if grounded is None:
+            grounded = foreign_fee_answer(question, trace)
+            kind = 'composed_foreign_fee'
         if grounded is None:
             grounded = transaction_entries_answer(question, trace)
             kind = 'composed_transaction_entries'

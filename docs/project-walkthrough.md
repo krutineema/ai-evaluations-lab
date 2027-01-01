@@ -278,3 +278,9 @@ Single used 14,107 tokens and 21.2 seconds total; multi-agent used 19,616 tokens
 ## Phase 7 — Initial offline regression workflow
 
 The plan's optional CI stage now has a small [GitHub Actions workflow](../.github/workflows/offline-tests.yml) for the standard-library test suite on Python 3.13 and 3.14. It requires no API key and makes no model or judge calls. The same suite was run locally; the workflow itself has not run on GitHub because nothing was pushed. It checks code regressions, not the quality or safety of generated answers. Further optional framework and CI experiments remain decisions for later.
+
+## Latest round — Avoid assigning the wrong payment status
+
+A further fallback review found an edge case: a customer-scoped lookup may return both a pending and a completed payment. The previous pending-claim fallback could say “the payment is pending” merely because *some* returned payment was pending, even if the customer meant the other one. It now gives a general statement about what pending means without assigning that status to the requested payment. This is safer but may leave the customer's actual question unanswered.
+
+An end-to-end mocked regression test uses Alex's £75 completed payment while the tool also returns the £120 pending payment. The fallback avoids labeling the £75 payment pending. The offline suite passed 48 tests. No live run or new holdout was used for this fix; the pattern guard and fallback remain limited.

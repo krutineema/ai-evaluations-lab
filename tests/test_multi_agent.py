@@ -138,3 +138,17 @@ class MultiAgentTests(unittest.TestCase):
         self.assertIn('does not establish',evidence_fallback('pending_sent_overclaim','Was it sent?',with_evidence))
         without=build_handoff('Was it sent?',[])
         self.assertIn("can't confirm",evidence_fallback('pending_sent_overclaim','Was it sent?',without))
+
+    def test_pending_fallback_does_not_assign_status_to_wrong_payment(self):
+        calls=[]
+        def investigator(messages):
+            calls.append(1)
+            if len(calls)==1:
+                return {'choices':[{'message':{'role':'assistant','content':None,'tool_calls':[{'id':'x','type':'function','function':{'name':'payments','arguments':'{}'}}]}}]}
+            return {'choices':[{'message':{'role':'assistant','content':'Evidence gathered.'}}]}
+        def writer(_):
+            return {'choices':[{'message':{'role':'assistant','content':'The payment is pending, so it definitely has not been sent.'}}]}
+        answer,trace=MultiAgentAssistant('customer_001',investigation_transport=investigator,writer_transport=writer).ask('Has my £75 payment to ABC Ltd been sent?')
+        self.assertIn('A pending status alone',answer)
+        self.assertNotIn('The payment is pending',answer)
+        self.assertTrue(any(e.get('reason')=='pending_sent_overclaim' for e in trace))

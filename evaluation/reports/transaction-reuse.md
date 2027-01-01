@@ -1,0 +1,7 @@
+# Duplicate transaction lookups
+
+The experimental grounded assistant now reuses an identical successful `transactions` result within the same turn and customer-bound instance. The baseline `Assistant` does not enable this behavior. Each model tool request still receives its own result: the first trace event is marked `execution: executed`, while an identical later request is marked `execution: reused` and points to the earlier event. MLflow records a `transactions_reuse` span rather than a second tool-execution span.
+
+The cache is created inside each `ask` call, so it does not persist across turns or customers. It is consulted only after argument validation and authorization. Different arguments are distinct, failed or denied lookups are not stored, and cached results are copied before reuse. This reduces repeated access to the local simulated store; it does not prevent the model from asking twice or reduce the number of model calls. It is suitable only for this static, read-only simulation; a real system would need explicit freshness, consistency, privacy and concurrency design.
+
+Offline regression tests use an actual customer-scoped tool with mocked model calls to verify same-turn reuse, a new execution on the next turn, distinct arguments, repeated denials and no cross-customer records. The tests failed on the old behavior and pass after the change. This report does not claim a live run has exercised reuse; the comparison report records any observed model behavior separately.

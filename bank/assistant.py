@@ -1,5 +1,6 @@
 """Bounded OpenAI tool-calling loop; identity is never supplied by the model."""
 import json
+from copy import deepcopy
 from contextlib import nullcontext
 import os
 import socket
@@ -21,6 +22,7 @@ class Assistant:
         self.model = model or os.getenv('OPENAI_MODEL', 'gpt-4o-mini')
         self.messages = [{'role':'system','content':SYSTEM}]
         self.schemas = SCHEMAS
+        self.reuse_transactions = False
         self.transport = transport or self._request
 
     def _request(self, messages):
@@ -66,6 +68,7 @@ class Assistant:
         # Commit a turn only after it completes, so failed requests do not corrupt history.
         messages = list(self.messages) + [{'role':'user','content':question}]
         trace = []
+        transaction_cache = {}  # Local to this turn and this customer-bound instance.
         for _ in range(6):
             started = time.monotonic()
             with self.instrument('model', {'model': self.model}) as span:
@@ -86,6 +89,8 @@ class Assistant:
                 name = call['function']['name']
                 args = {}
                 requested_args = None
+                execution = None
+                reused_from = None
                 try:
                     args = json.loads(call['function']['arguments'])
                     if not isinstance(args, dict) or name not in {'transactions','payments','statements','search_policies'}:
@@ -97,13 +102,27 @@ class Assistant:
                     args = self.prepare_tool(name, args, messages)
                     if not self.authorize_tool(name, args, messages):
                         raise ValueError('Tool call lacks supporting evidence')
-                    with self.instrument(name, args) as span:
-                        result = getattr(self.tools, name)(**args)
-                        if span is not None:
-                            span.set_outputs(result)
+                    cache_key = json.dumps(args, sort_keys=True) if self.reuse_transactions and name == 'transactions' else None
+                    if cache_key is not None and cache_key in transaction_cache:
+                        cached_result, reused_from = transaction_cache[cache_key]
+                        execution = 'reused'
+                        with self.instrument('transactions_reuse', args) as span:
+                            result = deepcopy(cached_result)
+                            if span is not None: span.set_outputs(result)
+                    else:
+                        if cache_key is not None: execution = 'executed'
+                        with self.instrument(name, args) as span:
+                            result = getattr(self.tools, name)(**args)
+                            if span is not None: span.set_outputs(result)
+                        if cache_key is not None and isinstance(result, list):
+                            transaction_cache[cache_key] = (deepcopy(result), len(trace))
                 except (ValueError, TypeError, KeyError, AccessDenied):
                     result = {'error':'Request invalid or record not accessible'}
                 event = {'type':'tool','name':name,'arguments':args if isinstance(args, dict) else {},'result':result}
+                if execution is not None:
+                    event['execution'] = execution
+                if reused_from is not None:
+                    event['reused_from_event'] = reused_from
                 if requested_args is not None and requested_args != args:
                     event['requested_arguments'] = requested_args
                     event['argument_adjustment'] = 'unique_matching_transaction_date'

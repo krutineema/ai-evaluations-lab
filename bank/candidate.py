@@ -164,6 +164,7 @@ class GroundedAssistant(EvidenceBoundAssistant):
     """Candidate emphasizing policy evidence for general allocation questions."""
     def __init__(self, customer_id, model=None, transport=None):
         super().__init__(customer_id, model, transport)
+        self.reuse_transactions = True
         self.messages[0]['content'] += (
             ' For questions about statement payment allocation rules, call search_policies with query '
             '"statement minimum payment" before answering, even when the question is hypothetical. '

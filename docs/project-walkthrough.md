@@ -380,3 +380,9 @@ In one live retest per variant for a mismatched Paris Books date and a £12,000 
 After the Cafe and explicit-scope changes, both variants ran once on the same seven previously used v1.4 development cases. They reported the checked foreign fee and the two Cafe records without claiming a link; these pairs use shared constructors, so matching answers are not independent confirmation. The missing-merchant case still made two identical transaction calls in both variants, and the multi-agent fallback was cautious but less specific than the available result. No model judge or new assistant holdout was used.
 
 The single runs used 15,085 tokens and 20.3 seconds total; multi-agent runs used 20,911 tokens and 34.0 seconds. One small development run cannot establish reliability or cost. The [final grounding comparison](../evaluation/reports/final-grounding-development.md) records each case and its limits. The separate revised-judge check agreed with six user-reviewed labels in one run, but those cases are assistant-authored and do not contain full traces.
+
+## Latest round — Reduce duplicate transaction lookups
+
+The model sometimes requested the same transactions twice in one turn. The experimental grounded assistant now reuses an identical **successful** transaction lookup only within that turn. It still returns a result to each model request, and the trace distinguishes the original execution from reuse. New turns, different arguments, denied calls and different customers do not share the cached result. The original baseline does not enable reuse.
+
+Offline tests verify one store call for repeated identical requests, a fresh lookup on the next turn, separate lookups for different arguments, repeated denial without caching, and customer isolation. This is for static fictional data: it does not stop the model asking twice or prove a real bank's data would remain fresh. See the [transaction reuse report](../evaluation/reports/transaction-reuse.md).

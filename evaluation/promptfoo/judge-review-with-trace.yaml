@@ -1,0 +1,11 @@
+description: User-reviewed answers with illustrative trace context
+sharing: false
+prompts:
+  - '{{output_json}}'
+providers:
+  - file://judge_review_with_trace.py:call_api
+tests:
+  - file://judge_review_with_trace.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

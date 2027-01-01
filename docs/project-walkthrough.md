@@ -390,3 +390,7 @@ Offline tests verify one store call for repeated identical requests, a fresh loo
 ## Latest round — Additional user-reviewed judge examples
 
 Kruti labeled six new examples before the unchanged revised judge ran. They covered explicit and unsupported refund links, pending and delivered payment claims, and an empty policy search. The judge agreed with all six in one run and used 1,930 grading tokens. These are fresh user-reviewed labels, but the examples were assistant-authored, similar to earlier cases, and did not contain full application traces. The result is not proof of general reliability. See the [judge review report](../evaluation/reports/judge-review-2027-01.md).
+
+### The same judge examples with trace context
+
+To examine the difference between answer-only and trace-aware grading, we wrapped the same six user-labeled answers in JSON with short illustrative tool traces. With an added instruction to grade the answer field, the judge again agreed with 6/6 labels in one run. This reused the **same** labels and did not include full application traces, so it is a format check, not another independent sample or proof of general reliability. The [judge report](../evaluation/reports/judge-review-2027-01.md) records both runs.

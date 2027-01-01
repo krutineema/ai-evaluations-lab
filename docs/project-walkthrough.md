@@ -306,3 +306,9 @@ The experimental single assistant now applies a narrow pending-claim check and r
 ## Framework comparison and project status
 
 The [framework comparison and learning walkthrough](framework-comparison.md) summarizes what we actually tried with Promptfoo, DeepEval and MLflow, including a question-to-trace-to-change example and the limits of comparing their scores. Phoenix and the optional frameworks have not been implemented. This completes an initial end-to-end learning exercise across the planned stages, but does **not** establish production readiness or close the open grounding, guard, judge and multi-agent questions.
+
+## Latest round — Fix two evidence-fallback regressions
+
+Two new offline tests found that the multi-agent fallback could say two records had no established link even when an explicit link field was present, and could skip the foreign-fee policy fallback after an unsuccessful or irrelevant policy search. The first fallback now reports an explicit `related_transaction` reference when present. The second checks that a prior policy result actually contains an applicable foreign-fee policy for the uniquely matched transaction date before deciding not to search again.
+
+The tests failed on the previous implementation and passed after the fixes; the offline suite now passes 55 tests. This was an offline regression exercise, not a live or holdout comparison. See the [fallback regression report](../evaluation/reports/fallback-evidence-regressions.md).

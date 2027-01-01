@@ -29,6 +29,11 @@ def evidence_fallback(reason, question, handoff):
         unique={item['id']:item for item in records}
         if unique:
             lines=[f"{item['date']}: {item['merchant']}, {item['currency']} {item['amount']:.2f}, status {item['status']} ({item['id']})." for item in unique.values()]
+            references=[(item['id'],item.get('related_transaction')) for item in unique.values()
+                        if item.get('related_transaction') in unique]
+            if references:
+                links=' '.join(f'{source} refers to {target} (related_transaction).' for source,target in references)
+                return 'The available records show: ' + ' '.join(lines) + ' ' + links
             return 'The available records show: ' + ' '.join(lines) + ' The records do not establish a link between these entries.'
     if reason == 'pending_sent_overclaim':
         if any(r['source_tool']=='payments' and r['data'].get('status')=='pending' for r in handoff['records']):

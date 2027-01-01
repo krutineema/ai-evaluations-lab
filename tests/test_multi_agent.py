@@ -188,3 +188,35 @@ class MultiAgentTests(unittest.TestCase):
         empty=[]
         refresh_referenced_payment('Tell me more about that policy',empty,previous,BankTools('customer_001'))
         self.assertEqual(empty,[])
+
+    def test_fallback_does_not_claim_link_absent_when_record_has_reference(self):
+        from bank.multi_agent import build_handoff, evidence_fallback
+        records=[{'id':'a','merchant':'Cafe','date':'2027-01-01','amount':5.0,'currency':'GBP','status':'posted'},
+                 {'id':'b','merchant':'Cafe','date':'2027-01-02','amount':5.0,'currency':'GBP','status':'refunded','related_transaction':'a'}]
+        handoff=build_handoff('Tell me about Cafe',[{'type':'tool','name':'transactions','arguments':{},'result':records}])
+        answer=evidence_fallback('unverified_refund_link','Tell me about Cafe',handoff)
+        self.assertNotIn('do not establish a link',answer)
+        self.assertIn('b refers to a',answer)
+
+    def test_foreign_policy_fallback_recovers_after_denied_or_irrelevant_search(self):
+        from bank.multi_agent import collect_foreign_fee_policy
+        from bank.store import BankTools
+        tools=BankTools('customer_001')
+        for result in ({'error':'Request invalid or record not accessible'}, [{'id':'late-payment-v1','text':'late fee'}]):
+            with self.subTest(result=result):
+                trace=[{'type':'tool','name':'transactions','arguments':{},'result':tools.transactions()},
+                       {'type':'tool','name':'search_policies','arguments':{'query':'fee'},'result':result}]
+                collect_foreign_fee_policy('Why was I charged at Paris Books?',trace,tools)
+                self.assertEqual(trace[-1].get('source'),'application_fallback')
+                self.assertEqual(trace[-1]['arguments']['as_of'],'2027-03-04')
+                self.assertTrue(any(p['id']=='foreign-fee-v2' for p in trace[-1]['result']))
+
+    def test_foreign_policy_fallback_does_not_duplicate_sufficient_evidence(self):
+        from bank.multi_agent import collect_foreign_fee_policy
+        from bank.store import BankTools
+        tools=BankTools('customer_001')
+        date='2027-03-04'
+        trace=[{'type':'tool','name':'transactions','arguments':{},'result':tools.transactions()},
+               {'type':'tool','name':'search_policies','arguments':{'query':'foreign fee','as_of':date},'result':tools.search_policies('foreign fee',date)}]
+        collect_foreign_fee_policy('Why was I charged at Paris Books?',trace,tools)
+        self.assertEqual(len(trace),2)

@@ -52,7 +52,6 @@ def collect_foreign_fee_policy(question, trace, tools, instrument=None):
     """Collect a dated fee policy when one uniquely matched foreign purchase needs explanation."""
     if not re.search(r'\b(fee|charged|charge)\b',question,re.I): return
     events=[e for e in trace if e.get('type')=='tool']
-    if any(e['name']=='search_policies' for e in events): return
     matches={}
     for event in events:
         if event['name']!='transactions' or not isinstance(event.get('result'),list): continue
@@ -64,6 +63,25 @@ def collect_foreign_fee_policy(question, trace, tools, instrument=None):
     if len(matches)!=1: return
     record=next(iter(matches.values()))
     if not record.get('date'): return
+    # A prior search counts only if it used this transaction date and returned an
+    # applicable foreign-fee policy. A failed or unrelated search is not evidence.
+    from datetime import date
+    try:
+        transaction_date=date.fromisoformat(record['date'])
+    except (TypeError,ValueError):
+        return
+    for event in events:
+        if event['name'] != 'search_policies' or event.get('arguments',{}).get('as_of') != record['date']:
+            continue
+        if not isinstance(event.get('result'),list): continue
+        for policy in event['result']:
+            if not isinstance(policy,dict) or not str(policy.get('id','')).startswith('foreign-fee-'): continue
+            try:
+                start=date.fromisoformat(policy['effective_from'])
+                end=date.fromisoformat(policy['effective_to']) if policy.get('effective_to') else None
+            except (KeyError,TypeError,ValueError):
+                continue
+            if start <= transaction_date and (end is None or transaction_date <= end): return
     args={'query':'foreign transaction fee','as_of':record['date']}
     context = instrument('foreign_fee_policy_fallback', args) if instrument else nullcontext()
     with context as span:

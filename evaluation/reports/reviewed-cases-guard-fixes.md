@@ -1,0 +1,7 @@
+# Writer guard: fixes for the reviewed cases
+
+The pre-change [baseline](reviewed-cases-guard-baseline.md) found that three of six user-labeled answers were missed. The writer's selected pattern checks now also catch the reviewed unsupported refund-cancellation, pending-payment delivery, and bank-wide policy-absence statements. When a claim is rejected, the existing refund fallback reports only scoped records and explicit references, the pending fallback avoids assigning a status to a particular payment, and the policy fallback distinguishes an empty successful search from a failed or missing search.
+
+Re-running `python3 evaluation/guard_audit/reviewed_judge_cases_audit.py` gives agreement on 6/6 of the same examples. **This is a development result, not an independent validation**: the changes were made after seeing these cases. The checks match selected language patterns and can miss paraphrases or conservatively reject a valid claim; they are not a general grounding verifier. Further independently reviewed cases are needed to assess generalization.
+
+`tests/test_reviewed_guard_gaps.py` checks all six statements, a legitimate completed payment, the empty/error/missing policy-search distinctions, pending evidence requirements, and mocked multi-agent flows through the actual rejection and fallback. The complete 83-test standard-library suite passed on Python 3.14 and 3.13. The revised judge's separately recorded 6/6 results are in [the judge report](judge-review-2027-01.md); the judge rubric was not changed for this guard fix.

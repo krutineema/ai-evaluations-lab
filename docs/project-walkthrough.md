@@ -404,3 +404,15 @@ Single runs used 14,095 tokens and 23.2 seconds total; multi-agent runs used 19,
 ### User-reviewed cases also exposed guard gaps
 
 The same six user-reviewed short answers were checked directly against the writer's pattern guard. Before further tuning, it agreed with only 3/6 labels: all three unacceptable answers were allowed. They concerned an unrecorded refund link, a claim that a pending payment was delivered, and a claim that no policy existed after an empty search. This is a tiny, assistant-authored targeted set, not a general error rate. The [guard baseline report](../evaluation/reports/reviewed-cases-guard-baseline.md) preserves the result before further changes.
+
+### Guard fixes following the reviewed examples
+
+The user-reviewed examples also revealed three claims that the writer's safety checks missed: an unverified refund link, a definite delivery claim based on a pending payment, and a claim that no policy exists after one empty search. We first preserved the [3/6 baseline](../evaluation/reports/reviewed-cases-guard-baseline.md), then added targeted checks and cautious, evidence-aware fallback responses. An empty policy search now produces a statement about that search; a failed or missing search does not. Pending status alone is not presented as proof of delivery, and refund references are only reported when present in the records.
+
+| Check | Result | What it tells us |
+| --- | --- | --- |
+| Same six user-labeled answers after the fix | 6/6 agree | Useful development check, but these examples informed the fix and are not independent validation. |
+| Mocked multi-agent delivery and policy-search paths | Passed | The actual writer rejection and scoped fallback paths work for these cases. |
+| Full automated suite, Python 3.14 and 3.13 | 83/83 each | Existing checks and the new regression tests pass on both versions. |
+
+See the [guard fix report](../evaluation/reports/reviewed-cases-guard-fixes.md), [tests](../tests/test_reviewed_guard_gaps.py), and [judge review](../evaluation/reports/judge-review-2027-01.md). These selected pattern checks can still miss other wording and can reject a supported claim, so further independently reviewed examples remain important.

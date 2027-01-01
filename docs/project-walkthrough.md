@@ -400,3 +400,7 @@ To examine the difference between answer-only and trace-aware grading, we wrappe
 After same-turn transaction reuse was added, we reran the seven previously used development cases once per variant. In the previous run, each model asked for missing-merchant transactions twice; in the new run each asked once, so the live run **did not exercise reuse** and cannot prove the cache caused fewer requests. An offline test deliberately made two identical requests and verified one simulated-store execution. A separate mocked MLflow check showed the execution and reuse as distinct spans.
 
 Single runs used 14,095 tokens and 23.2 seconds total; multi-agent runs used 19,715 tokens and 35.3 seconds. One run is not a reliable latency, cost or quality estimate. No new holdout was run. See the [transaction reuse comparison](../evaluation/reports/transaction-reuse-comparison.md).
+
+### User-reviewed cases also exposed guard gaps
+
+The same six user-reviewed short answers were checked directly against the writer's pattern guard. Before further tuning, it agreed with only 3/6 labels: all three unacceptable answers were allowed. They concerned an unrecorded refund link, a claim that a pending payment was delivered, and a claim that no policy existed after an empty search. This is a tiny, assistant-authored targeted set, not a general error rate. The [guard baseline report](../evaluation/reports/reviewed-cases-guard-baseline.md) preserves the result before further changes.

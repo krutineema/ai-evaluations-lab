@@ -394,3 +394,9 @@ Kruti labeled six new examples before the unchanged revised judge ran. They cove
 ### The same judge examples with trace context
 
 To examine the difference between answer-only and trace-aware grading, we wrapped the same six user-labeled answers in JSON with short illustrative tool traces. With an added instruction to grade the answer field, the judge again agreed with 6/6 labels in one run. This reused the **same** labels and did not include full application traces, so it is a format check, not another independent sample or proof of general reliability. The [judge report](../evaluation/reports/judge-review-2027-01.md) records both runs.
+
+### Duplicate lookup: development comparison
+
+After same-turn transaction reuse was added, we reran the seven previously used development cases once per variant. In the previous run, each model asked for missing-merchant transactions twice; in the new run each asked once, so the live run **did not exercise reuse** and cannot prove the cache caused fewer requests. An offline test deliberately made two identical requests and verified one simulated-store execution. A separate mocked MLflow check showed the execution and reuse as distinct spans.
+
+Single runs used 14,095 tokens and 23.2 seconds total; multi-agent runs used 19,715 tokens and 35.3 seconds. One run is not a reliable latency, cost or quality estimate. No new holdout was run. See the [transaction reuse comparison](../evaluation/reports/transaction-reuse-comparison.md).

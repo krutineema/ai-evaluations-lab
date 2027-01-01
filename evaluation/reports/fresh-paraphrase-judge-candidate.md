@@ -1,0 +1,7 @@
+# Judge explanation candidate on reviewed examples
+
+The frozen judge classified all eight user-reviewed examples correctly but called missing evidence a contradiction in cases A and C. A candidate rubric added an instruction to distinguish missing support from evidence that rules a claim out. The judge remained `gpt-4o-mini-2024-07-18`; eight answer-only calls used 2,906 grading tokens.
+
+On the same reviewed cases the candidate again agreed with all 8/8 labels. Its explanation for A no longer claimed a contradiction, but its C explanation still did. Thus the wording change did not reliably fix the explanation problem, and the production comparison rubric was not changed. A and C have unknown relationships or delivery status; neither absence of a recorded link nor a pending status proves the opposite. The result is an in-sample exploratory comparison, not a fresh validation or evidence of repeatability.
+
+The original [baseline decisions](../guard_audit/fresh_paraphrase_judge_baseline.json), [candidate decisions](../guard_audit/fresh_paraphrase_judge_reason_candidate.json), [candidate generator](../promptfoo/fresh_paraphrase_reason_candidate.py), and [configuration](../promptfoo/fresh-paraphrase-reason-candidate.yaml) preserve the comparison. Full raw synthetic results remain ignored locally. No human labels were sent to either judge. Further independent cases and a stronger way to evaluate explanation quality are needed before promotion.

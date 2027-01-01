@@ -428,3 +428,7 @@ Kruti independently labeled A, C and E unacceptable and B, D, F, G and H accepta
 ### Fresh paraphrase guard fixes
 
 The guard missed the three newly reviewed unsupported statements, so we added targeted checks and tested the actual multi-agent fallback paths. It now agrees with all eight labels on those same examples, up from 5/8; because the examples guided the fix, this is a development result rather than a new independent test. Tests also check that selected qualified and negative wording is allowed. Both Python 3.13 and 3.14 passed the full 85-test suite. See the [guard fix report](../evaluation/reports/fresh-paraphrase-guard-fix.md) and [regression tests](../tests/test_fresh_paraphrase_guard.py). These remain selective pattern checks, not complete grounding verification.
+
+### Judge explanation experiment
+
+We compared the unchanged judge with a candidate that was instructed to distinguish “not established” from “contradicted.” Both agreed with all eight user labels in one run. The candidate corrected its explanation for the refund example but still incorrectly called the pending-transfer claim a contradiction. We therefore kept the existing judge rubric and recorded the candidate as an experiment, not a proven improvement. See the [judge candidate report](../evaluation/reports/fresh-paraphrase-judge-candidate.md). The candidate run used 2,906 grading tokens; it reused the reviewed examples and is not a fresh holdout.

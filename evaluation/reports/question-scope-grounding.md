@@ -1,0 +1,7 @@
+# Respecting dates and amounts in the question
+
+Offline regression tests exposed two unsafe assumptions in the narrow deterministic grounding constructors. First, a question about a Paris Books charge on a different date or for a different amount could still receive the March 4 £100/£2 answer. Second, the Cafe amount matcher read “£12,000” as “£12” and selected the wrong entries.
+
+The fee constructor now abstains if an explicitly written GBP amount is neither the recorded purchase nor fee amount, or if recognized explicit dates or years conflict with the purchase date. It also abstains on ambiguous slash-style dates and unsupported GBP formats. The Cafe constructor now parses thousands separators and abstains on unsupported GBP syntax rather than reading a prefix. Tests cover conflicting ISO and month-name dates, a conflicting year, a slash date, matching amounts/dates, malformed decimals and £12,000.
+
+These changes prevent the **special deterministic constructor** from emitting an answer for those mismatches. They do not force the general model path to resolve the question correctly when the constructor abstains. Date interpretation is deliberately conservative and does not cover every natural-language format. The new tests failed before the changes and the offline suite passed 69 tests on Python 3.13 and 3.14 afterward. No new live model or holdout run was used to validate these changes.

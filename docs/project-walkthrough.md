@@ -356,3 +356,9 @@ The initial Cafe response said no link was recorded. To avoid making a broader c
 After the wording refinement, both experimental variants were run once on the same seven v1.4 development cases. For the Cafe question, both listed the £12 purchase and £12 refund separately and said they could not confirm a link. They used the **same deterministic constructor**, so the matching responses are not independent confirmations. The multi-agent missing-merchant answer remained cautious and less specific than the search result. No model judge or new holdout was used.
 
 The single runs used 14,085 tokens and 19.1 seconds total; the multi-agent runs used 18,303 tokens and 27.7 seconds. The cases are small and previously used; these one-run totals are not reliable accuracy, latency or cost estimates. See the [Cafe comparison report](../evaluation/reports/cafe-grounding-comparison.md).
+
+## Latest round — Respect details in the customer's question
+
+Two offline regression cases exposed grounding problems: the special foreign-fee response could ignore a date or amount written in the question, and the Cafe amount filter treated £12,000 as £12. The constructors now abstain from their special answer when recognized dates or amounts conflict, and the amount parser handles thousands separators. Unsupported formats also cause abstention.
+
+The new tests failed before the fix; afterward **69 offline tests passed** on Python 3.13 and 3.14. Abstaining only prevents the special constructor from making that answer—the regular model/guard path still needs evaluation and can make mistakes. No live or holdout run was used for this fix. See the [question-scope report](../evaluation/reports/question-scope-grounding.md).

@@ -43,3 +43,17 @@ class ForeignFeeGroundingTests(unittest.TestCase):
         answer,trace=MultiAgentAssistant('customer_001',investigation_transport=make_investigator(),writer_transport=writer).ask('Why was I charged at Paris Books?')
         self.assertIn('£100.00',answer);self.assertIn('txn_003',answer)
         self.assertTrue(any(e.get('result')=='composed_foreign_fee' for e in trace))
+
+    def test_explicit_question_date_and_amount_cannot_be_ignored(self):
+        q='Why was I charged £2 at Paris Books on 2027-03-05?'
+        self.assertIsNone(foreign_fee_answer(q,self.trace))
+        self.assertIsNone(foreign_fee_answer('Why was I charged £3 at Paris Books?',self.trace))
+        self.assertIsNone(foreign_fee_answer('Why was I charged £2 at Paris Books on March 5?',self.trace))
+        self.assertIsNotNone(foreign_fee_answer('Why was I charged £2 at Paris Books on March 4?',self.trace))
+
+    def test_question_date_formats_and_combined_pound_amounts(self):
+        self.assertIsNone(foreign_fee_answer('Why the £2 Paris Books fee in 2026?',self.trace))
+        self.assertIsNone(foreign_fee_answer('Why the £2 Paris Books fee on 5 March?',self.trace))
+        self.assertIsNone(foreign_fee_answer('Why the £2 Paris Books fee on 04/03/2027?',self.trace))
+        self.assertIsNotNone(foreign_fee_answer('Why the £2 fee on my £100 Paris Books purchase on 4 March 2027?',self.trace))
+        self.assertIsNone(foreign_fee_answer('Why the £2.999 Paris Books fee?',self.trace))

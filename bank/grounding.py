@@ -3,6 +3,34 @@ import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
+
+def _question_pound_amounts(question):
+    """Return explicitly written GBP amounts, or None for unsupported syntax."""
+    pattern=r'£\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?(?![\d,.])'
+    matches=list(re.finditer(pattern,question))
+    if len(matches)!=question.count('£'): return None
+    try:
+        return [Decimal(m.group(1).replace(',','') + ('.'+m.group(2) if m.group(2) else '')) for m in matches]
+    except InvalidOperation:
+        return None
+
+def _question_date_matches(question, when):
+    """Conservatively reject explicit dates that do not name the purchase date."""
+    if re.search(r'\b\d{1,4}/\d{1,2}/\d{1,4}\b',question): return False
+    years=re.findall(r'\b(?:19|20)\d{2}\b',question)
+    if any(int(year)!=when.year for year in years): return False
+    for text in re.findall(r'\b\d{4}-\d{2}-\d{2}\b',question):
+        try:
+            if date.fromisoformat(text)!=when: return False
+        except ValueError: return False
+    months={'january':1,'february':2,'march':3,'april':4,'may':5,'june':6,'july':7,'august':8,'september':9,'october':10,'november':11,'december':12}
+    names='|'.join(months)
+    for m in re.finditer(r'\b('+names+r')\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b',question,re.I):
+        if months[m.group(1).lower()]!=when.month or int(m.group(2))!=when.day or (m.group(3) and int(m.group(3))!=when.year): return False
+    for m in re.finditer(r'\b(\d{1,2})(?:st|nd|rd|th)?\s+('+names+r')(?:,?\s+(\d{4}))?\b',question,re.I):
+        if int(m.group(1))!=when.day or months[m.group(2).lower()]!=when.month or (m.group(3) and int(m.group(3))!=when.year): return False
+    return True
+
 def foreign_fee_answer(question, trace):
     """Compose only when a unique linked purchase, fee and dated policy agree."""
     if not re.search(r'\b(fee|charge|charged)\b',question,re.I): return None
@@ -30,6 +58,8 @@ def foreign_fee_answer(question, trace):
         amount=Decimal(str(purchase['amount'])); charged=Decimal(str(fee['amount']))
         if not amount.is_finite() or not charged.is_finite() or amount < 0 or charged < 0: return None
     except (KeyError,ValueError,TypeError,InvalidOperation): return None
+    amounts=_question_pound_amounts(question)
+    if amounts is None or any(value not in {amount,charged} for value in amounts) or not _question_date_matches(question,when): return None
     policies={}
     for event in events:
         if event.get('name')!='search_policies' or event.get('arguments',{}).get('as_of')!=purchase['date'] or not isinstance(event.get('result'),list): continue
@@ -73,11 +103,11 @@ def transaction_entries_answer(question, trace):
         if not r.get('id') or not r.get('account_id') or not r.get('date'): return None
         if r['id'] in matched and matched[r['id']]!=r: return None
         matched[r['id']]=r
-    amounts=re.findall(r'£\s*(\d+(?:\.\d{1,2})?)',question)
-    if len(set(amounts))>1: return None
+    amounts=_question_pound_amounts(question)
+    if amounts is None or len(set(amounts))>1: return None
     if amounts:
         try:
-            target=Decimal(amounts[0])
+            target=amounts[0]
             matched={key:r for key,r in matched.items() if Decimal(str(r.get('amount'))) == target}
         except (InvalidOperation,ValueError,TypeError): return None
     if len(matched)<2 or len({r['merchant'].casefold() for r in matched.values()})!=1: return None

@@ -62,3 +62,6 @@ class TransactionEntriesTests(unittest.TestCase):
         answer=transaction_entries_answer('Tell me about the £12 Harbour Cafe items.',[{**self.trace[0],'result':records}])['answer']
         self.assertIn('cannot confirm whether',answer.lower())
         self.assertNotIn('no link',answer.lower())
+
+    def test_thousands_separator_is_not_misread_as_small_amount(self):
+        self.assertIsNone(transaction_entries_answer('Tell me about the £12,000 Harbour Cafe items.',self.trace))

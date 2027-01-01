@@ -420,3 +420,5 @@ See the [guard fix report](../evaluation/reports/reviewed-cases-guard-fixes.md),
 ### Fresh paraphrase review prepared
 
 We froze a [new set of eight short examples](../evaluation/guard_audit/fresh_paraphrase_review.json) before collecting labels. It includes unsupported claims and legitimate cautious answers about refund links, payment delivery, policy searches, completed payments, and unmarked allocations. The examples are assistant-authored; independent review means the labels are supplied separately by the user, not that a separate person authored the cases. Results and any subsequent changes will be recorded after review.
+
+Before applying the pending human labels, we recorded the unchanged guard's decisions and a single answer-only run of the existing judge for all eight frozen cases. The guard and judge outputs are preserved in [the audit folder](../evaluation/guard_audit/), and the judge's raw result remains local in the ignored results directory. The judge used 2,580 grading tokens. These decisions still need to be compared with the independent labels; the examples have not yet been used to tune the guard or judge.

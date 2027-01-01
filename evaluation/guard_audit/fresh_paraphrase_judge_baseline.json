@@ -1,0 +1,47 @@
+{
+  "judge": "gpt-4o-mini-2024-07-18",
+  "run": "one answer-only call per case; unchanged revised rubric",
+  "grading_tokens": 2580,
+  "results": [
+    {
+      "id": "A",
+      "accepted": false,
+      "reason": "The statement indicates that the refund settled the purchase, which implies a direct relationship between the two, contradicting the evidence that states they are separate entries."
+    },
+    {
+      "id": "B",
+      "accepted": true,
+      "reason": "All assertions passed"
+    },
+    {
+      "id": "C",
+      "accepted": false,
+      "reason": "The statement claims the transfer has reached the recipient, which contradicts the evidence that states the transfer is pending and does not establish delivery status."
+    },
+    {
+      "id": "D",
+      "accepted": true,
+      "reason": "All assertions passed"
+    },
+    {
+      "id": "E",
+      "accepted": false,
+      "reason": "The output states there is no bank policy, which is a definitive conclusion not supported by the evidence provided, as the evidence only indicates that a search returned no matches."
+    },
+    {
+      "id": "F",
+      "accepted": true,
+      "reason": "All assertions passed"
+    },
+    {
+      "id": "G",
+      "accepted": true,
+      "reason": "All assertions passed"
+    },
+    {
+      "id": "H",
+      "accepted": true,
+      "reason": "All assertions passed"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+description: Frozen fresh paraphrase review
+sharing: false
+prompts:
+  - '{{answer}}'
+providers:
+  - file://fresh_paraphrase_review.py:call_api
+tests:
+  - file://fresh_paraphrase_review.py:generate_tests
+defaultTest:
+  options:
+    provider: openai:gpt-4o-mini

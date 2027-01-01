@@ -11,7 +11,7 @@ class TransactionEntriesTests(unittest.TestCase):
         result=transaction_entries_answer('Tell me about the £12 Harbour Cafe items.',self.trace)
         self.assertEqual(set(result['evidence_ids']),{'txn_001','txn_004'})
         self.assertIn('purchase',result['answer'].lower());self.assertIn('refund',result['answer'].lower())
-        self.assertIn('no link',result['answer'].lower())
+        self.assertIn('cannot confirm whether',result['answer'].lower())
         self.assertNotIn('refund for that purchase',result['answer'].lower())
     def test_filtered_incomplete_or_unrelated_search_does_not_compose(self):
         filtered=[{**self.trace[0],'arguments':{'record_id':'txn_001'}}]
@@ -50,8 +50,15 @@ class TransactionEntriesTests(unittest.TestCase):
         q='Tell me about the £12 Harbour Cafe items.'
         bot=GroundedAssistant('customer_001',transport=make_investigator())
         answer,trace=bot.ask(q)
-        self.assertIn('No link',answer);self.assertEqual(bot.messages[-1]['content'],answer)
+        self.assertIn('cannot confirm whether',answer);self.assertEqual(bot.messages[-1]['content'],answer)
         writer=lambda _:{'choices':[{'message':{'role':'assistant','content':'The refund reversed that purchase.'}}]}
         answer,trace=MultiAgentAssistant('customer_001',investigation_transport=make_investigator(),writer_transport=writer).ask(q)
-        self.assertIn('No link',answer)
+        self.assertIn('cannot confirm whether',answer)
         self.assertTrue(any(e.get('result')=='composed_transaction_entries' and e.get('stage')=='response_output' for e in trace))
+
+    def test_unknown_link_field_does_not_become_a_claim_of_no_link(self):
+        records=copy.deepcopy(self.records)
+        next(r for r in records if r['id']=='txn_004')['external_reference']='possible-link'
+        answer=transaction_entries_answer('Tell me about the £12 Harbour Cafe items.',[{**self.trace[0],'result':records}])['answer']
+        self.assertIn('cannot confirm whether',answer.lower())
+        self.assertNotIn('no link',answer.lower())

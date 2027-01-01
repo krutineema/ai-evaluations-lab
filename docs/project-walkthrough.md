@@ -346,3 +346,7 @@ See the [Cafe grounding report](../evaluation/reports/cafe-transaction-grounding
 ### Fresh user-reviewed grounding and judge cases
 
 Kruti independently labeled six new assistant-authored answers covering the Cafe link, a pending payment and an empty policy search. After clarifying that an empty search does **not** prove no policy exists, the labels were three acceptable and three unacceptable. The original judge agreed with 4/6, but accepted the unsupported pending-is-unsent and no-policy-exists claims. A separately versioned rubric was revised specifically for those failures and then agreed with 6/6 on the same cases. That second result is **in-sample**, not independent proof that the judge generalizes. No assistant or holdout was run for this calibration. See the [fresh judge report](../evaluation/reports/fresh-grounding-judge.md).
+
+### Cafe wording refinement
+
+The initial Cafe response said no link was recorded. To avoid making a broader claim when the code might not understand every possible link field, both the special response and the fallback now say **“I cannot confirm whether these entries are linked”** when no recognized reference is present. A known explicit `related_transaction` reference is still reported. An offline test covers an unrecognized reference field; all 66 tests passed. The earlier live Cafe outputs preceded this wording refinement.

@@ -93,5 +93,5 @@ def transaction_entries_answer(question, trace):
             lines.append(f"{r['date']}: {kind} for £{amount:.2f} ({r['id']}).")
         except (KeyError,TypeError,ValueError,InvalidOperation): return None
     links=[(r['id'],r.get('related_transaction')) for r in matched.values() if r.get('related_transaction') in matched]
-    note=' '.join(f'{source} refers to {target} (related_transaction).' for source,target in links) if links else 'No link between these entries is recorded in the retrieved details.'
+    note=' '.join(f'{source} refers to {target} (related_transaction).' for source,target in links) if links else 'I cannot confirm whether these entries are linked.'
     return {'answer':'The available records show: '+' '.join(lines)+' '+note,'evidence_ids':list(matched)}

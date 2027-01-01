@@ -116,7 +116,7 @@ class MultiAgentTests(unittest.TestCase):
         h=build_handoff('Tell me about Harbour Cafe',trace)
         answer=evidence_fallback('unverified_refund_link','Tell me about Harbour Cafe',h)
         self.assertIn('txn_001',answer);self.assertIn('txn_004',answer)
-        self.assertNotIn('Paris Books',answer);self.assertIn('do not establish a link',answer)
+        self.assertNotIn('Paris Books',answer);self.assertIn('cannot confirm whether',answer)
     def test_no_successful_lookup_never_claims_charge_absence(self):
         from bank.multi_agent import build_handoff, evidence_fallback
         trace=[{'type':'tool','name':'transactions','arguments':{},'result':{'error':'unavailable'}}]

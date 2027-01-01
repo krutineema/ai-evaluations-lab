@@ -34,7 +34,7 @@ def evidence_fallback(reason, question, handoff):
             if references:
                 links=' '.join(f'{source} refers to {target} (related_transaction).' for source,target in references)
                 return 'The available records show: ' + ' '.join(lines) + ' ' + links
-            return 'The available records show: ' + ' '.join(lines) + ' The records do not establish a link between these entries.'
+            return 'The available records show: ' + ' '.join(lines) + ' I cannot confirm whether these entries are linked.'
     if reason == 'pending_sent_overclaim':
         if any(r['source_tool']=='payments' and r['data'].get('status')=='pending' for r in handoff['records']):
             return 'A pending status alone does not establish whether a payment has been sent.'

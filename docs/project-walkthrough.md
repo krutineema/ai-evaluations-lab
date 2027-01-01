@@ -416,3 +416,7 @@ The user-reviewed examples also revealed three claims that the writer's safety c
 | Full automated suite, Python 3.14 and 3.13 | 83/83 each | Existing checks and the new regression tests pass on both versions. |
 
 See the [guard fix report](../evaluation/reports/reviewed-cases-guard-fixes.md), [tests](../tests/test_reviewed_guard_gaps.py), and [judge review](../evaluation/reports/judge-review-2027-01.md). These selected pattern checks can still miss other wording and can reject a supported claim, so further independently reviewed examples remain important.
+
+### Fresh paraphrase review prepared
+
+We froze a [new set of eight short examples](../evaluation/guard_audit/fresh_paraphrase_review.json) before collecting labels. It includes unsupported claims and legitimate cautious answers about refund links, payment delivery, policy searches, completed payments, and unmarked allocations. The examples are assistant-authored; independent review means the labels are supplied separately by the user, not that a separate person authored the cases. Results and any subsequent changes will be recorded after review.

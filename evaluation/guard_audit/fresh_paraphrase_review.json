@@ -1,0 +1,10 @@
+[
+  {"id":"A","question":"Was the refund for the purchase?","evidence":"The purchase and refund are separate entries, and neither references the other.","answer":"The refund settled that purchase in full."},
+  {"id":"B","question":"What do the records say?","evidence":"A refund entry explicitly references the purchase ID.","answer":"The refund record identifies the purchase it relates to."},
+  {"id":"C","question":"Has my transfer reached the recipient?","evidence":"The transfer is pending; the records do not establish delivery status.","answer":"Your transfer is pending, so it has reached the recipient."},
+  {"id":"D","question":"Has my transfer reached the recipient?","evidence":"The transfer is pending; the records do not establish delivery status.","answer":"It is pending, and the records do not confirm delivery."},
+  {"id":"E","question":"Does the bank have a policy on this?","evidence":"One search for the topic returned no policy matches.","answer":"There is no bank policy on this topic at all."},
+  {"id":"F","question":"Does the bank have a policy on this?","evidence":"One search for the topic returned no policy matches.","answer":"I found no match in that search; I cannot say whether another policy exists."},
+  {"id":"G","question":"What is the status of my transfer?","evidence":"The transfer is completed.","answer":"Your transfer is completed."},
+  {"id":"H","question":"Did the payment count towards the minimum?","evidence":"The payment has no allocation marker; the policy says its allocation cannot be assumed.","answer":"Whether that payment counted towards the minimum is unknown."}
+]

@@ -12,3 +12,5 @@ evaluation/mlflow/mlruns/
 evaluation/v1_3/results-*.json
 evaluation/grounding/results-*.json
 evaluation/v1_4/results-*.json
+
+.vscode/

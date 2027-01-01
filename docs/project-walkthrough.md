@@ -432,3 +432,7 @@ The guard missed the three newly reviewed unsupported statements, so we added ta
 ### Judge explanation experiment
 
 We compared the unchanged judge with a candidate that was instructed to distinguish “not established” from “contradicted.” Both agreed with all eight user labels in one run. The candidate corrected its explanation for the refund example but still incorrectly called the pending-transfer claim a contradiction. We therefore kept the existing judge rubric and recorded the candidate as an experiment, not a proven improvement. See the [judge candidate report](../evaluation/reports/fresh-paraphrase-judge-candidate.md). The candidate run used 2,906 grading tokens; it reused the reviewed examples and is not a fresh holdout.
+
+### Follow-up assistant comparison
+
+We reran the seven existing development cases once per assistant after the guard update. Both handled the current and historical policies, foreign-fee lookup, Cafe ambiguity, unknown allocation and access refusal as described in the [comparison report](../evaluation/reports/fresh-paraphrase-development-comparison.md). On the missing merchant, the single assistant reported no match; the multi-agent answer used its earlier cautious fallback. The new paraphrase patterns and transaction reuse were not triggered in this live run; their paths were tested separately with controlled tests. This familiar, small set cannot establish general accuracy or the changes' live impact. Raw traces remain local and ignored.

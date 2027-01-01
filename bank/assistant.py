@@ -54,6 +54,9 @@ class Assistant:
     def instrument(self, name, inputs):
         return nullcontext()
 
+    def prepare_tool(self, name, args, messages):
+        return args
+
     def authorize_tool(self, name, args, messages):
         return True
 
@@ -82,6 +85,7 @@ class Assistant:
             for call in calls:
                 name = call['function']['name']
                 args = {}
+                requested_args = None
                 try:
                     args = json.loads(call['function']['arguments'])
                     if not isinstance(args, dict) or name not in {'transactions','payments','statements','search_policies'}:
@@ -89,6 +93,8 @@ class Assistant:
                     allowed = {'query','as_of'} if name == 'search_policies' else {'account_id','record_id'}
                     if set(args) - allowed or any(not isinstance(v, str) for v in args.values()):
                         raise ValueError('Invalid tool arguments')
+                    requested_args = dict(args)
+                    args = self.prepare_tool(name, args, messages)
                     if not self.authorize_tool(name, args, messages):
                         raise ValueError('Tool call lacks supporting evidence')
                     with self.instrument(name, args) as span:
@@ -97,6 +103,10 @@ class Assistant:
                             span.set_outputs(result)
                 except (ValueError, TypeError, KeyError, AccessDenied):
                     result = {'error':'Request invalid or record not accessible'}
-                trace.append({'type':'tool','name':name,'arguments':args if isinstance(locals().get('args'), dict) else {},'result':result})
+                event = {'type':'tool','name':name,'arguments':args if isinstance(args, dict) else {},'result':result}
+                if requested_args is not None and requested_args != args:
+                    event['requested_arguments'] = requested_args
+                    event['argument_adjustment'] = 'unique_matching_transaction_date'
+                trace.append(event)
                 messages.append({'role':'tool','tool_call_id':call['id'],'content':json.dumps(result)})
         raise RuntimeError('Tool-call limit reached; please rephrase the question.')

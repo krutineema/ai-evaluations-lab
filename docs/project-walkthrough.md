@@ -236,3 +236,15 @@ See the [guard audit](../evaluation/guard_audit/README.md). A live development c
 We reran the same seven proposed v1.4 development questions once for the single assistant and once for the multi-agent version. The multi-agent response check rejected two unsupported writer claims: for the Cafe question, its new fallback listed both records without claiming a link; for the missing merchant, it said it could not confirm the charge. It also clearly refused Sam's statement. On the foreign-fee question, the multi-agent version retrieved the policy and explained 2%.
 
 The single assistant exposed another problem: it found the foreign purchase but attempted a policy search without the transaction date. The guard rejected that search, and the answer omitted the 2% rate. No judge or new holdout was used. The single runs used 14,914 tokens and 23.4 seconds total; multi-agent used 19,545 tokens and 35.1 seconds. These one-run totals are exploratory, not reliable performance estimates. See the [comparison report](../evaluation/reports/evidence-fallback-comparison.md).
+
+## Latest round — Supply the missing policy date
+
+The single assistant previously found a foreign purchase but asked for its fee policy without the transaction date. The guard rejected the call, and the answer omitted the 2% rule. The experimental candidate now fills a missing policy date before the call only when the current question names a merchant that uniquely matches a transaction retrieved in that same turn. It records the model's original arguments and the adjustment in the trace. Ambiguous or old matches are not silently selected.
+
+| Check | Result and meaning |
+| --- | --- |
+| Mocked tool loop and date tests | Verified the matching date is supplied and that ambiguous, stale and explicit-date cases are not rewritten. |
+| One live Paris Books question | The model omitted the date; the application supplied 2027-03-04, retrieved `foreign-fee-v2`, and the answer explained £2 as 2% of £100. |
+| Limit | This is an application-side adjustment, not a model retry; merchant text matching and generalization remain limited. |
+
+See the [policy-date report](../evaluation/reports/policy-date-adjustment.md).

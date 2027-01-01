@@ -59,6 +59,38 @@ class AllocationAssistant(FocusedAssistant):
 
 class EvidenceBoundAssistant(AllocationAssistant):
     """Restrict model-selected policy dates to the question or a matching transaction."""
+    def prepare_tool(self, name, args, messages):
+        """Supply a missing date only for one transaction matched in the current turn."""
+        if name != 'search_policies' or args.get('as_of'):
+            return args
+        import json
+        import re
+        user_index = next((i for i in range(len(messages)-1, -1, -1) if messages[i].get('role') == 'user'), None)
+        if user_index is None:
+            return args
+        question = (messages[user_index].get('content') or '').lower()
+        if not re.search(r'\b(purchase|transaction|charge|charged|merchant|shop)\b', question):
+            return args
+        matches = {}
+        for message in messages[user_index+1:]:
+            if message.get('role') != 'tool':
+                continue
+            try:
+                records = json.loads(message.get('content', 'null'))
+            except (TypeError, ValueError):
+                continue
+            if not isinstance(records, list):
+                continue
+            for record in records:
+                if not isinstance(record, dict):
+                    continue
+                merchant = record.get('merchant', '').strip().lower()
+                if merchant and record.get('id') and record.get('date') and re.search(r'(?<!\w)' + re.escape(merchant) + r'(?!\w)', question):
+                    matches[record['id']] = record['date']
+        if len(matches) != 1:
+            return args
+        return {**args, 'as_of': next(iter(matches.values()))}
+
     def authorize_tool(self, name, args, messages):
         if name != 'search_policies':
             return True

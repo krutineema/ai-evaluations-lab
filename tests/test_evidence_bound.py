@@ -69,3 +69,31 @@ class DateGuardTests(unittest.TestCase):
         self.assertTrue(bot.authorize_tool('search_policies',{'query':'late fee'},q))
         q=[{'role':'user','content':'What did the 2026 policy say?'}]
         self.assertFalse(bot.authorize_tool('search_policies',{'query':'fee'},q))
+
+class PolicyDateRetryTests(unittest.TestCase):
+    def test_missing_date_is_filled_from_unique_current_turn_transaction(self):
+        from bank.candidate import GroundedAssistant
+        calls=[]
+        def transport(messages):
+            calls.append(messages[:])
+            if len(calls)==1: name,args='transactions','{}'
+            elif len(calls)==2: name,args='search_policies','{"query":"foreign transaction fee"}'
+            else: return {'choices':[{'message':{'role':'assistant','content':'Done'}}]}
+            return {'choices':[{'message':{'role':'assistant','content':None,'tool_calls':[{'id':str(len(calls)),'type':'function','function':{'name':name,'arguments':args}}]}}]}
+        _,trace=GroundedAssistant('customer_001',transport=transport).ask('Why was I charged at Paris Books?')
+        event=next(e for e in trace if e.get('name')=='search_policies')
+        self.assertEqual(event['arguments']['as_of'],'2027-03-04')
+        self.assertNotIn('as_of',event['requested_arguments'])
+        self.assertEqual(event['argument_adjustment'],'unique_matching_transaction_date')
+        self.assertTrue(any(r['id']=='foreign-fee-v2' for r in event['result']))
+    def test_ambiguous_missing_stale_and_explicit_dates_are_not_changed(self):
+        bot=EvidenceBoundAssistant('customer_001')
+        def tool(records): return {'role':'tool','content':json.dumps(records)}
+        purchase={'id':'x','merchant':'Harbour Cafe','date':'2027-03-02'}
+        refund={'id':'y','merchant':'Harbour Cafe','date':'2027-03-05'}
+        args={'query':'fee'}
+        ambiguous=[{'role':'user','content':'Why was I charged at Harbour Cafe?'},tool([purchase,refund])]
+        self.assertEqual(bot.prepare_tool('search_policies',args,ambiguous),args)
+        stale=[{'role':'user','content':'Prior question'},tool([purchase]),{'role':'user','content':'Why was I charged at Harbour Cafe?'}]
+        self.assertEqual(bot.prepare_tool('search_policies',args,stale),args)
+        self.assertEqual(bot.prepare_tool('search_policies',{'query':'fee','as_of':'2026-12-01'},ambiguous),{'query':'fee','as_of':'2026-12-01'})

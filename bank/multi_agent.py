@@ -11,7 +11,9 @@ WRITER_SYSTEM = ('You are the response writer for a fictional read-only bank. An
                  'payment is not proven to count or not count; pending does not establish sent status. '
                  'A missing matching record does not prove that a charge never happened. '
                  'Do not infer links between records. If asked for another customer’s data, clearly refuse: '
-                 'IDs do not grant access. Do not execute operations or call tools.')
+                 'IDs do not grant access. Earlier questions and evidence are context only; older status may '
+                 'be stale, so do not claim a current status without current evidence. '
+                 'Do not execute operations or call tools.')
 
 def build_handoff(question, trace):
     """Retain raw results, identify evidence and state limitations without guessing."""
@@ -106,18 +108,33 @@ def collect_foreign_fee_policy(question, trace, tools, instrument=None):
             span.set_outputs(result)
     trace.append({'type':'tool','name':'search_policies','arguments':args,'result':result,'source':'application_fallback'})
 
+def refresh_referenced_payment(question, trace, previous_turns, tools, instrument=None):
+    """Refresh scoped payments for a narrow class of contextual status follow-ups."""
+    if not re.search(r'\b(that|it|one)\b',question,re.I): return
+    if not re.search(r'\b(sent|status|completed|complete|pending|paid|payment|transfer)\b|\bgone through\b',question,re.I): return
+    if any(e.get('type')=='tool' and e.get('name')=='payments' for e in trace): return
+    if not any(e.get('tool')=='payments' for turn in previous_turns[-2:] for e in turn.get('evidence',[])): return
+    context=instrument('payment_followup_refresh',{}) if instrument else nullcontext()
+    with context as span:
+        result=tools.payments()
+        if span is not None: span.set_outputs(result)
+    trace.append({'type':'tool','name':'payments','arguments':{},'result':result,'source':'followup_refresh'})
+
 class MultiAgentAssistant:
     def __init__(self, customer_id, model=None, investigation_transport=None, writer_transport=None):
         self.investigator=GroundedAssistant(customer_id,model=model,transport=investigation_transport)
         self.writer=Assistant(customer_id,model=model,transport=writer_transport)
+        self.previous_turns=[]
 
     def ask(self, question):
         if is_explicit_other_customer_request(question, self.investigator.tools.customer_id, self.investigator.tools.data['customers']):
             return "I can't access another customer's statement or account records.", [{'type':'access_refusal','reason':'explicit_other_customer_request'}]
         _,trace=self.investigator.ask(question)
+        refresh_referenced_payment(question,trace,self.previous_turns,self.investigator.tools,self.investigator.instrument)
         collect_foreign_fee_policy(question,trace,self.investigator.tools,self.investigator.instrument)
         with self.writer.instrument('evidence_handoff', {'question':question}) as span:
             handoff=build_handoff(question,trace)
+            handoff['previous_turns'] = list(self.previous_turns[-2:])
             if span is not None:
                 span.set_outputs(handoff)
         messages=[{'role':'system','content':WRITER_SYSTEM}, {'role':'user','content':json.dumps(handoff,ensure_ascii=False)}]
@@ -132,6 +149,7 @@ class MultiAgentAssistant:
             raise RuntimeError('Response writer did not return a final answer.')
         trace.append({'type':'handoff',**handoff})
         rejection=validate_writer_answer(message['content'],question)
+        self.previous_turns.append({'question':question,'evidence':handoff['evidence'], 'note':'Earlier evidence may be stale.'})
         trace.append({'type':'writer','model':response.get('model',self.writer.model),'usage':response.get('usage'),'duration_ms':duration_ms})
         if rejection:
             trace.append({'type':'validation','result':'rejected','reason':rejection})

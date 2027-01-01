@@ -284,3 +284,9 @@ The plan's optional CI stage now has a small [GitHub Actions workflow](../.githu
 A further fallback review found an edge case: a customer-scoped lookup may return both a pending and a completed payment. The previous pending-claim fallback could say “the payment is pending” merely because *some* returned payment was pending, even if the customer meant the other one. It now gives a general statement about what pending means without assigning that status to the requested payment. This is safer but may leave the customer's actual question unanswered.
 
 An end-to-end mocked regression test uses Alex's £75 completed payment while the tool also returns the £120 pending payment. The fallback avoids labeling the £75 payment pending. The offline suite passed 48 tests. No live run or new holdout was used for this fix; the pattern guard and fallback remain limited.
+
+## Latest round — Multi-agent follow-up context
+
+The writer originally saw only the current question and current tool results, so “Has that one been sent?” could lose the earlier payment context. The experimental multi-agent workflow now passes up to two previous questions and their scoped evidence, marked as potentially stale. For a narrow set of payment-status follow-ups, it refreshes the customer's payment records before the writer answers.
+
+In a live two-turn check before the refresh, the writer described the previous pending status as current without a fresh lookup. After the change, the follow-up performed a scoped refresh and correctly said the £120 payment was pending while its sent status was unknown. Offline tests cover scope and avoiding duplicate refreshes; 50 tests passed. This remains a limited heuristic, not a complete memory or freshness system. See the [multi-agent follow-up report](../evaluation/reports/multi-agent-followup.md).

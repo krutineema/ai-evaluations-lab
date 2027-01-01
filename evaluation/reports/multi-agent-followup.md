@@ -1,0 +1,9 @@
+# Multi-agent payment follow-up
+
+The writer previously received only the current question and its current-turn evidence. The multi-agent prototype now passes up to two previous user questions and their scoped tool results as context, explicitly marked potentially stale. Previous writer or investigator conclusions are not included as evidence. This context stays inside the same assistant instance and customer session.
+
+A narrow application rule refreshes the authenticated customer's payment records when a follow-up refers to “that”, “it” or “one”, asks about a payment status or sent state, has prior payment evidence and the investigator did not already call payments. The actual refresh is traced as `followup_refresh` and produces an MLflow span when tracing is enabled. It does not pick a payment by guessing; the writer sees scoped records and the prior question. Other phrasings, ambiguities, denied calls and stale policy questions are not comprehensively solved. Current records must not be asserted solely from old evidence.
+
+In a first live synthetic two-turn run before the refresh, the writer referred to the earlier pending status as current without a fresh call. In a second run after the change, the follow-up triggered a scoped `payments` refresh and the answer correctly said the £120 payment was pending and the sent status was not established. Each is one run, not a controlled reliability comparison. Total model tokens were 4,322 before and 4,757 after, across both turns including the writer. Actual cost should be checked in OpenAI usage. Local raw traces are ignored under `evaluation/grounding/results-multi-turn*.json`.
+
+Offline tests use fake model transports to verify previous evidence is customer-scoped, marked as historical, passed to the writer and refreshed for the narrow follow-up without duplicate calls. The suite passed 50 tests. This is not a general conversation memory system or production security control.

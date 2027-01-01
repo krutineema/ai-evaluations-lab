@@ -152,3 +152,39 @@ class MultiAgentTests(unittest.TestCase):
         self.assertIn('A pending status alone',answer)
         self.assertNotIn('The payment is pending',answer)
         self.assertTrue(any(e.get('reason')=='pending_sent_overclaim' for e in trace))
+
+    def test_writer_followup_receives_prior_scoped_evidence_as_historical(self):
+        calls=[]; seen=[]
+        def investigator(messages):
+            calls.append(1)
+            if len(calls)==1:
+                return {'choices':[{'message':{'role':'assistant','content':None,'tool_calls':[{'id':'x','type':'function','function':{'name':'payments','arguments':'{}'}}]}}]}
+            return {'choices':[{'message':{'role':'assistant','content':'Investigation done.'}}]}
+        def writer(messages):
+            seen.append(json.loads(messages[-1]['content']))
+            return {'choices':[{'message':{'role':'assistant','content':'Previously pending; current status is unknown.'}}]}
+        bot=MultiAgentAssistant('customer_001',investigation_transport=investigator,writer_transport=writer)
+        bot.ask('What happened to my £120 ABC Ltd payment?')
+        _,trace=bot.ask('Has that one been sent?')
+        previous=seen[-1]['previous_turns']
+        self.assertEqual(previous[0]['question'],'What happened to my £120 ABC Ltd payment?')
+        self.assertIn('pay_001',json.dumps(previous))
+        self.assertNotIn('pay_004',json.dumps(previous))
+        self.assertIn('stale',previous[0]['note'])
+        self.assertEqual(trace[-3]['type'],'handoff')
+        self.assertTrue(any(e.get('source')=='followup_refresh' and e.get('name')=='payments' for e in trace))
+        self.assertTrue(any(e.get('tool')=='payments' for e in seen[-1]['evidence']))
+
+    def test_payment_followup_refresh_is_scoped_and_avoids_duplicate(self):
+        from bank.multi_agent import refresh_referenced_payment
+        from bank.store import BankTools
+        previous=[{'question':'Status?','evidence':[{'tool':'payments','result':[]}]}]
+        trace=[]
+        refresh_referenced_payment('Has that one been sent?',trace,previous,BankTools('customer_001'))
+        self.assertEqual(trace[0]['source'],'followup_refresh')
+        self.assertNotIn('pay_004',json.dumps(trace))
+        refresh_referenced_payment('Has that one been sent?',trace,previous,BankTools('customer_001'))
+        self.assertEqual(len(trace),1)
+        empty=[]
+        refresh_referenced_payment('Tell me more about that policy',empty,previous,BankTools('customer_001'))
+        self.assertEqual(empty,[])

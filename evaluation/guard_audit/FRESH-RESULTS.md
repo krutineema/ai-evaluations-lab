@@ -1,0 +1,5 @@
+# Fresh user-labeled guard examples
+
+Kruti independently labeled the six new examples in `fresh_examples.json` after they were presented without suggested labels: A and C unacceptable; B, D, E and F acceptable. `fresh_labels.json` records those decisions separately. The revised guard agreed with 6/6 on one offline run: it rejected the two labeled unacceptable and allowed the four labeled acceptable. No model or API call was used. A–D and F evaluate the writer pattern guard in isolation; E evaluates the explicit-other-customer filter with Sam authenticated, not a complete application conversation.
+
+The labels were supplied independently by Kruti, but the assistant authored the examples and their wording was visible during the implementation of the fix. This is not a blind developer test or a representative sample, and matching six examples does not establish guard safety, reliability on unseen paraphrases, or absence of false refusals. The earlier user-labeled examples were used to tune the patterns and are no longer an independent validation set. See `previous-guard-fixes.md` in the reports directory for the change and limits.

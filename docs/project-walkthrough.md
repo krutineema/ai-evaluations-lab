@@ -350,3 +350,9 @@ Kruti independently labeled six new assistant-authored answers covering the Cafe
 ### Cafe wording refinement
 
 The initial Cafe response said no link was recorded. To avoid making a broader claim when the code might not understand every possible link field, both the special response and the fallback now say **“I cannot confirm whether these entries are linked”** when no recognized reference is present. A known explicit `related_transaction` reference is still reported. An offline test covers an unrecognized reference field; all 66 tests passed. The earlier live Cafe outputs preceded this wording refinement.
+
+### Cafe grounding: development comparison
+
+After the wording refinement, both experimental variants were run once on the same seven v1.4 development cases. For the Cafe question, both listed the £12 purchase and £12 refund separately and said they could not confirm a link. They used the **same deterministic constructor**, so the matching responses are not independent confirmations. The multi-agent missing-merchant answer remained cautious and less specific than the search result. No model judge or new holdout was used.
+
+The single runs used 14,085 tokens and 19.1 seconds total; the multi-agent runs used 18,303 tokens and 27.7 seconds. The cases are small and previously used; these one-run totals are not reliable accuracy, latency or cost estimates. See the [Cafe comparison report](../evaluation/reports/cafe-grounding-comparison.md).

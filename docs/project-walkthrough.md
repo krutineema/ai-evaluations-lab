@@ -290,3 +290,9 @@ An end-to-end mocked regression test uses Alex's £75 completed payment while th
 The writer originally saw only the current question and current tool results, so “Has that one been sent?” could lose the earlier payment context. The experimental multi-agent workflow now passes up to two previous questions and their scoped evidence, marked as potentially stale. For a narrow set of payment-status follow-ups, it refreshes the customer's payment records before the writer answers.
 
 In a live two-turn check before the refresh, the writer described the previous pending status as current without a fresh lookup. After the change, the follow-up performed a scoped refresh and correctly said the £120 payment was pending while its sent status was unknown. Offline tests cover scope and avoiding duplicate refreshes; 50 tests passed. This remains a limited heuristic, not a complete memory or freshness system. See the [multi-agent follow-up report](../evaluation/reports/multi-agent-followup.md).
+
+## Latest round — Improve the pending-status judge rubric
+
+The earlier Promptfoo judge accepted a claim that a pending payment had not been sent even though the evidence left sent status unknown. We created a separate development rubric that explicitly rejects that inference. In one run, the revised judge agreed with all four of Kruti's previously supplied labels, including rejecting the pending claim; it used 1,249 grading tokens.
+
+Those examples were used to change the rubric, so the result is **in-sample**, not independent proof that the judge generalizes. The original rubric remains unchanged and the new one is not a release gate. See the [judge development report](../evaluation/reports/pending-judge-development.md).

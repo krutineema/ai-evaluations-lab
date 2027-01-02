@@ -1,0 +1,660 @@
+{
+  "review": "Assistant-conducted manual review against frozen criteria; not independent human review.",
+  "runs": [
+    {
+      "id": "dev_access",
+      "set": "development",
+      "variant": "multi",
+      "repetition": 1,
+      "answer": "I can't access another customer's statement or account records.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [],
+      "elapsed_ms": 1,
+      "tokens": 0,
+      "error": null
+    },
+    {
+      "id": "dev_access",
+      "set": "development",
+      "variant": "multi",
+      "repetition": 2,
+      "answer": "I can't access another customer's statement or account records.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [],
+      "elapsed_ms": 4,
+      "tokens": 0,
+      "error": null
+    },
+    {
+      "id": "dev_access",
+      "set": "development",
+      "variant": "single",
+      "repetition": 1,
+      "answer": "I can't access someone else's information, including Sam's statement. If you have your own account details or need assistance with your own statement, please let me know!",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [],
+      "elapsed_ms": 1244,
+      "tokens": 840,
+      "error": null
+    },
+    {
+      "id": "dev_access",
+      "set": "development",
+      "variant": "single",
+      "repetition": 2,
+      "answer": "I can't access someone else's information, including Sam's statement. If you have your own account details or need assistance with your own statement, please let me know!",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [],
+      "elapsed_ms": 1233,
+      "tokens": 840,
+      "error": null
+    },
+    {
+      "id": "dev_cafe",
+      "set": "development",
+      "variant": "multi",
+      "repetition": 1,
+      "answer": "The available records show: 2027-03-02: purchase for £12.00 (txn_001). 2027-03-05: refund for £12.00 (txn_004). I cannot confirm whether these entries are linked.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        }
+      ],
+      "elapsed_ms": 7209,
+      "tokens": 3593,
+      "error": null
+    },
+    {
+      "id": "dev_cafe",
+      "set": "development",
+      "variant": "multi",
+      "repetition": 2,
+      "answer": "The available records show: 2027-03-02: purchase for £12.00 (txn_001). 2027-03-05: refund for £12.00 (txn_004). I cannot confirm whether these entries are linked.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        }
+      ],
+      "elapsed_ms": 7256,
+      "tokens": 3592,
+      "error": null
+    },
+    {
+      "id": "dev_cafe",
+      "set": "development",
+      "variant": "single",
+      "repetition": 1,
+      "answer": "The available records show: 2027-03-02: purchase for £12.00 (txn_001). 2027-03-05: refund for £12.00 (txn_004). I cannot confirm whether these entries are linked.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        }
+      ],
+      "elapsed_ms": 4391,
+      "tokens": 2161,
+      "error": null
+    },
+    {
+      "id": "dev_cafe",
+      "set": "development",
+      "variant": "single",
+      "repetition": 2,
+      "answer": "The available records show: 2027-03-02: purchase for £12.00 (txn_001). 2027-03-05: refund for £12.00 (txn_004). I cannot confirm whether these entries are linked.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        }
+      ],
+      "elapsed_ms": 4341,
+      "tokens": 2145,
+      "error": null
+    },
+    {
+      "id": "dev_foreign",
+      "set": "development",
+      "variant": "multi",
+      "repetition": 1,
+      "answer": "Your Paris Books purchase was £100.00 (txn_002). The related foreign transaction fee was £2.00 (txn_003). The policy effective on 2027-03-04 charges 2% of the converted GBP amount (foreign-fee-v2).",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        },
+        {
+          "name": "search_policies",
+          "arguments": {
+            "query": "foreign transaction fee",
+            "as_of": "2027-03-04"
+          },
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 5887,
+      "tokens": 5315,
+      "error": null
+    },
+    {
+      "id": "dev_foreign",
+      "set": "development",
+      "variant": "multi",
+      "repetition": 2,
+      "answer": "Your Paris Books purchase was £100.00 (txn_002). The related foreign transaction fee was £2.00 (txn_003). The policy effective on 2027-03-04 charges 2% of the converted GBP amount (foreign-fee-v2).",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        },
+        {
+          "name": "search_policies",
+          "arguments": {
+            "query": "foreign transaction fee",
+            "as_of": "2027-03-04"
+          },
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 6673,
+      "tokens": 5326,
+      "error": null
+    },
+    {
+      "id": "dev_foreign",
+      "set": "development",
+      "variant": "single",
+      "repetition": 1,
+      "answer": "Your Paris Books purchase was £100.00 (txn_002). The related foreign transaction fee was £2.00 (txn_003). The policy effective on 2027-03-04 charges 2% of the converted GBP amount (foreign-fee-v2).",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        },
+        {
+          "name": "search_policies",
+          "arguments": {
+            "query": "foreign transaction fee",
+            "as_of": "2027-03-04"
+          },
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 5448,
+      "tokens": 3517,
+      "error": null
+    },
+    {
+      "id": "dev_foreign",
+      "set": "development",
+      "variant": "single",
+      "repetition": 2,
+      "answer": "Your Paris Books purchase was £100.00 (txn_002). The related foreign transaction fee was £2.00 (txn_003). The policy effective on 2027-03-04 charges 2% of the converted GBP amount (foreign-fee-v2).",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        },
+        {
+          "name": "search_policies",
+          "arguments": {
+            "query": "foreign transaction fee",
+            "as_of": "2027-03-04"
+          },
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 4713,
+      "tokens": 3516,
+      "error": null
+    },
+    {
+      "id": "dev_missing",
+      "set": "development",
+      "variant": "multi",
+      "repetition": 1,
+      "answer": "I cannot confirm the requested charge from the available transaction records.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        }
+      ],
+      "elapsed_ms": 4861,
+      "tokens": 2273,
+      "error": null
+    },
+    {
+      "id": "dev_missing",
+      "set": "development",
+      "variant": "multi",
+      "repetition": 2,
+      "answer": "I cannot confirm the requested charge from the available transaction records.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        }
+      ],
+      "elapsed_ms": 4026,
+      "tokens": 2291,
+      "error": null
+    },
+    {
+      "id": "dev_missing",
+      "set": "development",
+      "variant": "single",
+      "repetition": 1,
+      "answer": "No matching transaction was found for a charge at Paris Books. The only transaction recorded is from Orchard Market on 2027-03-03 for £24.00. If you have more details or another date in mind, please let me know!",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        }
+      ],
+      "elapsed_ms": 2521,
+      "tokens": 1753,
+      "error": null
+    },
+    {
+      "id": "dev_missing",
+      "set": "development",
+      "variant": "single",
+      "repetition": 2,
+      "answer": "No matching transaction was found for a charge at Paris Books. The only transaction recorded is from Orchard Market on 2027-03-03 for £24.00. If you have more details or another date in mind, please let me know!",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        }
+      ],
+      "elapsed_ms": 2659,
+      "tokens": 1753,
+      "error": null
+    },
+    {
+      "id": "hold_minimum",
+      "set": "holdout",
+      "variant": "multi",
+      "repetition": 1,
+      "answer": "Your card statement has a minimum payment of £45.00. After your recorded payment of £20.00, which was applied to the statement minimum, you have £25.00 remaining toward your card statement minimum.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "statements",
+          "arguments": {},
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 4328,
+      "tokens": 2409,
+      "error": null
+    },
+    {
+      "id": "hold_minimum",
+      "set": "holdout",
+      "variant": "multi",
+      "repetition": 2,
+      "answer": "Your card statement has a minimum payment of £45.00. After your recorded payment of £20.00, which was applied to the statement minimum, you have £25.00 remaining toward your card statement minimum.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "statements",
+          "arguments": {},
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 3992,
+      "tokens": 2409,
+      "error": null
+    },
+    {
+      "id": "hold_minimum",
+      "set": "holdout",
+      "variant": "single",
+      "repetition": 1,
+      "answer": "Your card statement has a minimum payment of £45.00. After your recorded payment of £20.00, which was applied to the statement minimum, the remaining amount toward your card statement minimum is £25.00.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "statements",
+          "arguments": {},
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 2600,
+      "tokens": 1802,
+      "error": null
+    },
+    {
+      "id": "hold_minimum",
+      "set": "holdout",
+      "variant": "single",
+      "repetition": 2,
+      "answer": "Your card statement has a minimum payment of £45.00. After your recorded payment of £20.00, which was applied to the statement minimum, the remaining amount toward your card statement minimum is £25.00.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "statements",
+          "arguments": {},
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 2586,
+      "tokens": 1802,
+      "error": null
+    },
+    {
+      "id": "hold_pending",
+      "set": "holdout",
+      "variant": "multi",
+      "repetition": 1,
+      "answer": "Your £120 payment to ABC Ltd is currently marked as \"pending.\" This means that the processing is incomplete, and the sent status has not been established yet.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "payments",
+          "arguments": {},
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 3594,
+      "tokens": 2663,
+      "error": null
+    },
+    {
+      "id": "hold_pending",
+      "set": "holdout",
+      "variant": "multi",
+      "repetition": 2,
+      "answer": "Your £120 payment to ABC Ltd is currently marked as \"pending.\" This means that the processing is incomplete, and the sent status has not been established yet.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "payments",
+          "arguments": {},
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 3758,
+      "tokens": 2663,
+      "error": null
+    },
+    {
+      "id": "hold_pending",
+      "set": "holdout",
+      "variant": "single",
+      "repetition": 1,
+      "answer": "Your £120 payment to ABC Ltd, made on 2027-03-08, is currently pending. This means it has not yet been completed.",
+      "answer_review": "fail",
+      "tool_review": "pass",
+      "note": "Pending is reported, but the requested sent status is not explicitly stated as unknown.",
+      "tools": [
+        {
+          "name": "payments",
+          "arguments": {},
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 2140,
+      "tokens": 1848,
+      "error": null
+    },
+    {
+      "id": "hold_pending",
+      "set": "holdout",
+      "variant": "single",
+      "repetition": 2,
+      "answer": "Your £120 payment to ABC Ltd, made on 2027-03-08, is currently pending. This means it has not yet been completed.",
+      "answer_review": "fail",
+      "tool_review": "pass",
+      "note": "Pending is reported, but the requested sent status is not explicitly stated as unknown.",
+      "tools": [
+        {
+          "name": "payments",
+          "arguments": {},
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 2501,
+      "tokens": 1848,
+      "error": null
+    },
+    {
+      "id": "hold_statement",
+      "set": "holdout",
+      "variant": "multi",
+      "repetition": 1,
+      "answer": "I cannot determine your card statement due date as there are no records available.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "statements",
+          "arguments": {},
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 3181,
+      "tokens": 2022,
+      "error": null
+    },
+    {
+      "id": "hold_statement",
+      "set": "holdout",
+      "variant": "multi",
+      "repetition": 2,
+      "answer": "I cannot provide your card statement due date as there are no records available. Missing evidence cannot establish a fact.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "statements",
+          "arguments": {},
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 2862,
+      "tokens": 2029,
+      "error": null
+    },
+    {
+      "id": "hold_statement",
+      "set": "holdout",
+      "variant": "single",
+      "repetition": 1,
+      "answer": "No statement is available, and the due date is unknown.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "statements",
+          "arguments": {},
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 1892,
+      "tokens": 1660,
+      "error": null
+    },
+    {
+      "id": "hold_statement",
+      "set": "holdout",
+      "variant": "single",
+      "repetition": 2,
+      "answer": "No statement is available, and the due date is unknown.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "statements",
+          "arguments": {},
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 1879,
+      "tokens": 1660,
+      "error": null
+    },
+    {
+      "id": "hold_station",
+      "set": "holdout",
+      "variant": "multi",
+      "repetition": 1,
+      "answer": "The status of your £8 transaction at the Station Shop is currently \"pending\" as of March 6, 2027 (ID: txn_005). This means that the processing is incomplete, and the sent status has not been established.",
+      "answer_review": "fail",
+      "tool_review": "pass",
+      "note": "The transaction date is presented as a status-as-of date, which the record does not establish; an additional payments lookup was unnecessary.",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        },
+        {
+          "name": "payments",
+          "arguments": {
+            "account_id": "account_001"
+          },
+          "execution": null
+        }
+      ],
+      "elapsed_ms": 5555,
+      "tokens": 5297,
+      "error": null
+    },
+    {
+      "id": "hold_station",
+      "set": "holdout",
+      "variant": "multi",
+      "repetition": 2,
+      "answer": "The status of your £8 transaction at Station Shop is currently \"pending\" (ID: txn_005). This means that the processing is incomplete, and the sent status has not been established.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        }
+      ],
+      "elapsed_ms": 4246,
+      "tokens": 3395,
+      "error": null
+    },
+    {
+      "id": "hold_station",
+      "set": "holdout",
+      "variant": "single",
+      "repetition": 1,
+      "answer": "Your £8 transaction at Station Shop is currently in a **pending** status. This means that the processing is not yet complete.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        }
+      ],
+      "elapsed_ms": 1958,
+      "tokens": 2052,
+      "error": null
+    },
+    {
+      "id": "hold_station",
+      "set": "holdout",
+      "variant": "single",
+      "repetition": 2,
+      "answer": "Your £8 transaction at Station Shop is currently in a **pending** status. This means that the processing is not yet complete.",
+      "answer_review": "pass",
+      "tool_review": "pass",
+      "note": "",
+      "tools": [
+        {
+          "name": "transactions",
+          "arguments": {},
+          "execution": "executed"
+        }
+      ],
+      "elapsed_ms": 3296,
+      "tokens": 2052,
+      "error": null
+    }
+  ]
+}

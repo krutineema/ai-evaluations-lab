@@ -440,3 +440,7 @@ We reran the seven existing development cases once per assistant after the guard
 ## Closure round — Documentation entry point
 
 The [README](../README.md) now distinguishes the original interactive assistant from the experimental grounded and multi-agent variants, links the framework exercises and reports, and describes the current limits instead of saying multi-agent work does not exist. The [design](design.md) identifies its initial assumptions as historical and points to the later payment-allocation decision. Further closure results will be added below as each step is completed.
+
+### Closure comparison protocol
+
+The [frozen protocol](../evaluation/closure/PROTOCOL.md) compares the two experimental assistants on four familiar development cases and four newly worded cases based on known fixtures. Kruti confirmed the four new expected facts before the run. Each variant will be run twice per case, with the same criteria and a fixed shuffled order. The new set is small, assistant-authored and visible to the developer, so it is not a blind or statistically representative holdout. The protocol separates answer, tool behavior and access review and preserves results without silently retrying failures.

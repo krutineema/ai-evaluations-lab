@@ -5,7 +5,7 @@ A fictional, read-only banking assistant and evaluation learning lab. See the [p
 ## Explore the project
 
 - [Project walkthrough](docs/project-walkthrough.md): the phase-by-phase story, checks, observed failures and fixes.
-- [Framework comparison](docs/framework-comparison.md): what the Promptfoo, DeepEval and MLflow exercises actually showed.
+- [Framework comparison](docs/framework-comparison.md) and [evaluator reliability](docs/evaluator-reliability.md): what each check can and cannot establish.
 - [Original plan](banking_assistant_evaluation_plan.md) and [design](docs/design.md): objectives and fictional rules.
 - `bank/` and `data/`: the assistant, simulated tools, fictional customer records and dated policies.
 - `evaluation/`: versioned cases, evaluation configurations, reports and comparison scripts; `tests/` contains offline regression tests.

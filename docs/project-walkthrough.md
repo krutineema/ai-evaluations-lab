@@ -448,3 +448,7 @@ The [frozen protocol](../evaluation/closure/PROTOCOL.md) compares the two experi
 ### Closure comparison results
 
 The frozen comparison completed 32 live synthetic turns. In assistant-conducted review, both variants passed all eight development answers. On the eight holdout runs, single passed 6/8 and multi passed 7/8: single twice failed to explicitly state that a pending payment's sent status was unknown; multi once presented the transaction date as a status-as-of date without evidence. Both met the specified tool checks; one multi run made an extra scoped payments lookup. The single and multi totals were 31,249 and 45,277 model tokens respectively. The [comparison report](../evaluation/closure/RESULTS.md) contains the per-case review, limits, time and usage; [exported results](../evaluation/closure/reviewed-results.json) contain each synthetic answer and tool summary. This small, visible, assistant-reviewed holdout cannot establish reliability or prove the extra agent worthwhile.
+
+### Evaluator reliability at closure
+
+The [evaluator reliability guide](evaluator-reliability.md) now compares deterministic checks, the Promptfoo judge, DeepEval, trace-aware evaluation and MLflow by their actual inputs, observed mistakes and appropriate uses. It explains why the closure comparison uses assistant-conducted review, why its holdout is limited, and why an answer's acceptability depends on the exact question. No uncalibrated judge has been promoted to a release gate.

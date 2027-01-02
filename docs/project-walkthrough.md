@@ -456,3 +456,7 @@ The [evaluator reliability guide](evaluator-reliability.md) now compares determi
 ### Clean-copy reproducibility check
 
 A clean Git copy passed all 85 offline tests in fresh Python 3.13 and 3.14 environments. Fresh Python 3.13 environments installed the pinned DeepEval and MLflow packages and ran their replay exercises. We fixed a clean-clone gap by including minimal synthetic replay samples; replay timing is still not live timing. The test captured platform-specific dependency snapshots, while documenting that they are not hash-locked or guaranteed on other platforms. Promptfoo startup worked from its existing local npm cache with a writable temporary configuration directory. See the [reproducibility report](reproducibility-check.md) for details and limitations. The GitHub workflow's equivalent command passed locally, but the workflow itself has not been run on GitHub.
+
+### Framework scope decision
+
+The [framework comparison](framework-comparison.md#why-stop-the-framework-exercise-here) now explains why Phoenix, Ragas and LangSmith are deferred for this closure, and identifies a concrete reason to revisit each. The decision is based on the existing learning objectives and trade-offs, not on a claim that those untested tools are inferior.

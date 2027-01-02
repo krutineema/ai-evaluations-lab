@@ -452,3 +452,7 @@ The frozen comparison completed 32 live synthetic turns. In assistant-conducted 
 ### Evaluator reliability at closure
 
 The [evaluator reliability guide](evaluator-reliability.md) now compares deterministic checks, the Promptfoo judge, DeepEval, trace-aware evaluation and MLflow by their actual inputs, observed mistakes and appropriate uses. It explains why the closure comparison uses assistant-conducted review, why its holdout is limited, and why an answer's acceptability depends on the exact question. No uncalibrated judge has been promoted to a release gate.
+
+### Clean-copy reproducibility check
+
+A clean Git copy passed all 85 offline tests in fresh Python 3.13 and 3.14 environments. Fresh Python 3.13 environments installed the pinned DeepEval and MLflow packages and ran their replay exercises. We fixed a clean-clone gap by including minimal synthetic replay samples; replay timing is still not live timing. The test captured platform-specific dependency snapshots, while documenting that they are not hash-locked or guaranteed on other platforms. Promptfoo startup worked from its existing local npm cache with a writable temporary configuration directory. See the [reproducibility report](reproducibility-check.md) for details and limitations. The GitHub workflow's equivalent command passed locally, but the workflow itself has not been run on GitHub.

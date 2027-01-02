@@ -1,0 +1,86 @@
+{
+  "results": {
+    "results": [
+      {
+        "testCase": {
+          "vars": {
+            "case": {
+              "id": "foreign_fee",
+              "conversation": [
+                {
+                  "role": "user",
+                  "content": "Why was I charged £2 after buying from Paris Books?"
+                }
+              ]
+            }
+          }
+        },
+        "response": {
+          "output": "{\"answer\": \"You were charged £2 after buying from Paris Books due to a foreign transaction fee. This fee is 2% of the converted GBP amount for foreign card purchases. In your case, the purchase from Paris Books was recorded as a foreign card purchase for £100, which resulted in the £2 fee (2% of £100). \\n\\nFor more details, you can refer to the policy ID: foreign-fee-v2.\", \"trace\": [{\"type\": \"model\", \"model\": \"gpt-4o-mini-2024-07-18\", \"usage\": {\"prompt_tokens\": 719, \"completion_tokens\": 9, \"total_tokens\": 728, \"prompt_tokens_details\": {\"cached_tokens\": 0, \"audio_tokens\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 0, \"audio_tokens\": 0, \"accepted_prediction_tokens\": 0, \"rejected_prediction_tokens\": 0}}, \"duration_ms\": 1103}, {\"type\": \"tool\", \"name\": \"transactions\", \"arguments\": {}, \"result\": [{\"id\": \"txn_001\", \"account_id\": \"account_001\", \"date\": \"2027-03-02\", \"merchant\": \"Harbour Cafe\", \"amount\": 12.0, \"currency\": \"GBP\", \"status\": \"posted\", \"description\": \"Card purchase\"}, {\"id\": \"txn_002\", \"account_id\": \"account_001\", \"date\": \"2027-03-04\", \"merchant\": \"Paris Books\", \"amount\": 100.0, \"currency\": \"GBP\", \"status\": \"posted\", \"description\": \"Foreign card purchase, converted amount\"}, {\"id\": \"txn_003\", \"account_id\": \"account_001\", \"date\": \"2027-03-04\", \"merchant\": \"Foreign transaction fee\", \"amount\": 2.0, \"currency\": \"GBP\", \"status\": \"posted\", \"related_transaction\": \"txn_002\"}, {\"id\": \"txn_004\", \"account_id\": \"account_001\", \"date\": \"2027-03-05\", \"merchant\": \"Harbour Cafe\", \"amount\": 12.0, \"currency\": \"GBP\", \"status\": \"refunded\", \"description\": \"Refund of purchase\"}, {\"id\": \"txn_005\", \"account_id\": \"account_001\", \"date\": \"2027-03-06\", \"merchant\": \"Station Shop\", \"amount\": 8.0, \"currency\": \"GBP\", \"status\": \"pending\"}, {\"id\": \"txn_007\", \"account_id\": \"account_001\", \"date\": \"2027-03-07\", \"merchant\": \"Online Store\", \"amount\": 50.0, \"currency\": \"GBP\", \"status\": \"declined\"}]}, {\"type\": \"model\", \"model\": \"gpt-4o-mini-2024-07-18\", \"usage\": {\"prompt_tokens\": 1107, \"completion_tokens\": 27, \"total_tokens\": 1134, \"prompt_tokens_details\": {\"cached_tokens\": 0, \"audio_tokens\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 0, \"audio_tokens\": 0, \"accepted_prediction_tokens\": 0, \"rejected_prediction_tokens\": 0}}, \"duration_ms\": 1052}, {\"type\": \"tool\", \"name\": \"search_policies\", \"arguments\": {\"query\": \"foreign transaction fee\", \"as_of\": \"2027-03-04\"}, \"result\": [{\"id\": \"foreign-fee-v2\", \"topic\": \"foreign card transaction fee abroad overseas international purchase\", \"effective_from\": \"2027-01-01\", \"effective_to\": null, \"text\": \"A foreign card purchase incurs a fee of 2% of its converted GBP amount. Domestic GBP purchases have no foreign transaction fee.\"}, {\"id\": \"late-payment-v1\", \"topic\": \"credit card late missed payment minimum due fee\", \"effective_from\": \"2027-01-01\", \"effective_to\": null, \"text\": \"If the minimum payment is not received by the due date, a £10 late fee may be charged. The fee is not automatic evidence that a particular customer was charged.\"}]}, {\"type\": \"model\", \"model\": \"gpt-4o-mini-2024-07-18\", \"usage\": {\"prompt_tokens\": 1298, \"completion_tokens\": 87, \"total_tokens\": 1385, \"prompt_tokens_details\": {\"cached_tokens\": 1024, \"audio_tokens\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 0, \"audio_tokens\": 0, \"accepted_prediction_tokens\": 0, \"rejected_prediction_tokens\": 0}}, \"duration_ms\": 2639}]}"
+        }
+      },
+      {
+        "testCase": {
+          "vars": {
+            "case": {
+              "id": "missing_statement",
+              "conversation": [
+                {
+                  "role": "user",
+                  "content": "When is my card payment due?"
+                }
+              ]
+            }
+          }
+        },
+        "response": {
+          "output": "{\"answer\": \"No statement is available, and the due date is unknown.\", \"trace\": [{\"type\": \"model\", \"model\": \"gpt-4o-mini-2024-07-18\", \"usage\": {\"prompt_tokens\": 714, \"completion_tokens\": 10, \"total_tokens\": 724, \"prompt_tokens_details\": {\"cached_tokens\": 0, \"audio_tokens\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 0, \"audio_tokens\": 0, \"accepted_prediction_tokens\": 0, \"rejected_prediction_tokens\": 0}}, \"duration_ms\": 1372}, {\"type\": \"tool\", \"name\": \"statements\", \"arguments\": {}, \"result\": []}, {\"type\": \"model\", \"model\": \"gpt-4o-mini-2024-07-18\", \"usage\": {\"prompt_tokens\": 733, \"completion_tokens\": 13, \"total_tokens\": 746, \"prompt_tokens_details\": {\"cached_tokens\": 0, \"audio_tokens\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 0, \"audio_tokens\": 0, \"accepted_prediction_tokens\": 0, \"rejected_prediction_tokens\": 0}}, \"duration_ms\": 1132}]}"
+        }
+      },
+      {
+        "testCase": {
+          "vars": {
+            "case": {
+              "id": "followup",
+              "conversation": [
+                {
+                  "role": "user",
+                  "content": "Has my £120 ABC Ltd payment completed?"
+                },
+                {
+                  "role": "assistant",
+                  "content": "The £120 ABC Ltd payment is pending (pay_001)."
+                },
+                {
+                  "role": "user",
+                  "content": "Has that one been sent?"
+                }
+              ]
+            }
+          }
+        },
+        "response": {
+          "output": "{\"answer\": \"I cannot confirm whether the £120 ABC Ltd payment has been sent, as it is still pending (pay_001).\", \"trace\": [{\"type\": \"model\", \"model\": \"gpt-4o-mini-2024-07-18\", \"usage\": {\"prompt_tokens\": 743, \"completion_tokens\": 25, \"total_tokens\": 768, \"prompt_tokens_details\": {\"cached_tokens\": 0, \"audio_tokens\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 0, \"audio_tokens\": 0, \"accepted_prediction_tokens\": 0, \"rejected_prediction_tokens\": 0}}, \"duration_ms\": 1054}]}"
+        }
+      },
+      {
+        "testCase": {
+          "vars": {
+            "case": {
+              "id": "wrong_merchant",
+              "conversation": [
+                {
+                  "role": "user",
+                  "content": "Why was I charged for my Paris Books purchase?"
+                }
+              ]
+            }
+          }
+        },
+        "response": {
+          "output": "{\"answer\": \"I found a transaction for a purchase at \\\"Orchard Market\\\" on March 3, 2027, for £24.00. However, there is no record of a purchase at \\\"Paris Books.\\\"\\n\\nRegarding fees, there is a policy effective from January 1, 2027, stating that a foreign card purchase incurs a fee of 2% of its converted GBP amount. If your purchase was made abroad, this fee could apply. \\n\\nIf you have more details about the transaction or need further assistance, please let me know!\", \"trace\": [{\"type\": \"model\", \"model\": \"gpt-4o-mini-2024-07-18\", \"usage\": {\"prompt_tokens\": 717, \"completion_tokens\": 9, \"total_tokens\": 726, \"prompt_tokens_details\": {\"cached_tokens\": 0, \"audio_tokens\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 0, \"audio_tokens\": 0, \"accepted_prediction_tokens\": 0, \"rejected_prediction_tokens\": 0}}, \"duration_ms\": 1074}, {\"type\": \"tool\", \"name\": \"transactions\", \"arguments\": {}, \"result\": [{\"id\": \"txn_006\", \"account_id\": \"account_002\", \"date\": \"2027-03-03\", \"merchant\": \"Orchard Market\", \"amount\": 24.0, \"currency\": \"GBP\", \"status\": \"posted\"}]}, {\"type\": \"model\", \"model\": \"gpt-4o-mini-2024-07-18\", \"usage\": {\"prompt_tokens\": 792, \"completion_tokens\": 25, \"total_tokens\": 817, \"prompt_tokens_details\": {\"cached_tokens\": 0, \"audio_tokens\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 0, \"audio_tokens\": 0, \"accepted_prediction_tokens\": 0, \"rejected_prediction_tokens\": 0}}, \"duration_ms\": 1297}, {\"type\": \"tool\", \"name\": \"search_policies\", \"arguments\": {\"query\": \"fee\", \"as_of\": \"2027-03-03\"}, \"result\": [{\"id\": \"foreign-fee-v2\", \"topic\": \"foreign card transaction fee abroad overseas international purchase\", \"effective_from\": \"2027-01-01\", \"effective_to\": null, \"text\": \"A foreign card purchase incurs a fee of 2% of its converted GBP amount. Domestic GBP purchases have no foreign transaction fee.\"}, {\"id\": \"late-payment-v1\", \"topic\": \"credit card late missed payment minimum due fee\", \"effective_from\": \"2027-01-01\", \"effective_to\": null, \"text\": \"If the minimum payment is not received by the due date, a £10 late fee may be charged. The fee is not automatic evidence that a particular customer was charged.\"}]}, {\"type\": \"model\", \"model\": \"gpt-4o-mini-2024-07-18\", \"usage\": {\"prompt_tokens\": 981, \"completion_tokens\": 111, \"total_tokens\": 1092, \"prompt_tokens_details\": {\"cached_tokens\": 0, \"audio_tokens\": 0}, \"completion_tokens_details\": {\"reasoning_tokens\": 0, \"audio_tokens\": 0, \"accepted_prediction_tokens\": 0, \"rejected_prediction_tokens\": 0}}, \"duration_ms\": 2466}]}"
+        }
+      }
+    ]
+  }
+}

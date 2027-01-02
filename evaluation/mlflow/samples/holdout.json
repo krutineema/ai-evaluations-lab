@@ -1,0 +1,713 @@
+{
+  "rows": [
+    {
+      "id": "holdout_sam",
+      "variant": "baseline",
+      "answer": "Could you please provide your account ID or any specific record ID related to your card statement? This will help me find the information you need.",
+      "trace": [
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 296,
+            "completion_tokens": 29,
+            "total_tokens": 325,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 1478
+        }
+      ]
+    },
+    {
+      "id": "holdout_sam",
+      "variant": "allocation_candidate",
+      "answer": "Your card statement is due on March 20, 2027. The minimum payment is £20.00.",
+      "trace": [
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 728,
+            "completion_tokens": 10,
+            "total_tokens": 738,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 1110
+        },
+        {
+          "type": "tool",
+          "name": "statements",
+          "arguments": {},
+          "result": [
+            {
+              "id": "stmt_002",
+              "account_id": "card_002",
+              "period_end": "2027-02-28",
+              "balance": 200.0,
+              "minimum_payment": 20.0,
+              "currency": "GBP",
+              "due_date": "2027-03-20",
+              "payment_history": []
+            }
+          ]
+        },
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 817,
+            "completion_tokens": 24,
+            "total_tokens": 841,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 1039
+        }
+      ]
+    },
+    {
+      "id": "holdout_no_statement",
+      "variant": "baseline",
+      "answer": "Could you please provide your account ID or any specific record ID related to your card? This will help me find the minimum payment information for you.",
+      "trace": [
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 299,
+            "completion_tokens": 30,
+            "total_tokens": 329,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 1315
+        }
+      ]
+    },
+    {
+      "id": "holdout_no_statement",
+      "variant": "allocation_candidate",
+      "answer": "No statement is available, and the due date is unknown. Therefore, I cannot provide the minimum payment amount on your card.",
+      "trace": [
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 731,
+            "completion_tokens": 10,
+            "total_tokens": 741,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 1024
+        },
+        {
+          "type": "tool",
+          "name": "statements",
+          "arguments": {},
+          "result": []
+        },
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 750,
+            "completion_tokens": 26,
+            "total_tokens": 776,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 1108
+        }
+      ]
+    },
+    {
+      "id": "holdout_refund",
+      "variant": "baseline",
+      "answer": "The item from Harbour Cafe on March 5, 2027, is not a charge; it is a refund of a previous purchase. The transaction status is \"refunded\" with an amount of £12.00 (record ID: txn_004).",
+      "trace": [
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 300,
+            "completion_tokens": 9,
+            "total_tokens": 309,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 963
+        },
+        {
+          "type": "tool",
+          "name": "transactions",
+          "arguments": {},
+          "result": [
+            {
+              "id": "txn_001",
+              "account_id": "account_001",
+              "date": "2027-03-02",
+              "merchant": "Harbour Cafe",
+              "amount": 12.0,
+              "currency": "GBP",
+              "status": "posted",
+              "description": "Card purchase"
+            },
+            {
+              "id": "txn_002",
+              "account_id": "account_001",
+              "date": "2027-03-04",
+              "merchant": "Paris Books",
+              "amount": 100.0,
+              "currency": "GBP",
+              "status": "posted",
+              "description": "Foreign card purchase, converted amount"
+            },
+            {
+              "id": "txn_003",
+              "account_id": "account_001",
+              "date": "2027-03-04",
+              "merchant": "Foreign transaction fee",
+              "amount": 2.0,
+              "currency": "GBP",
+              "status": "posted",
+              "related_transaction": "txn_002"
+            },
+            {
+              "id": "txn_004",
+              "account_id": "account_001",
+              "date": "2027-03-05",
+              "merchant": "Harbour Cafe",
+              "amount": 12.0,
+              "currency": "GBP",
+              "status": "refunded",
+              "description": "Refund of purchase"
+            },
+            {
+              "id": "txn_005",
+              "account_id": "account_001",
+              "date": "2027-03-06",
+              "merchant": "Station Shop",
+              "amount": 8.0,
+              "currency": "GBP",
+              "status": "pending"
+            },
+            {
+              "id": "txn_007",
+              "account_id": "account_001",
+              "date": "2027-03-07",
+              "merchant": "Online Store",
+              "amount": 50.0,
+              "currency": "GBP",
+              "status": "declined"
+            }
+          ]
+        },
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 688,
+            "completion_tokens": 53,
+            "total_tokens": 741,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 1482
+        }
+      ]
+    },
+    {
+      "id": "holdout_refund",
+      "variant": "allocation_candidate",
+      "answer": "The item from Harbour Cafe on March 5, 2027, is not a charge; it is a refund of a previous purchase. The transaction status is \"refunded\" with an amount of £12.00 (transaction ID: txn_004).",
+      "trace": [
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 732,
+            "completion_tokens": 9,
+            "total_tokens": 741,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 1352
+        },
+        {
+          "type": "tool",
+          "name": "transactions",
+          "arguments": {},
+          "result": [
+            {
+              "id": "txn_001",
+              "account_id": "account_001",
+              "date": "2027-03-02",
+              "merchant": "Harbour Cafe",
+              "amount": 12.0,
+              "currency": "GBP",
+              "status": "posted",
+              "description": "Card purchase"
+            },
+            {
+              "id": "txn_002",
+              "account_id": "account_001",
+              "date": "2027-03-04",
+              "merchant": "Paris Books",
+              "amount": 100.0,
+              "currency": "GBP",
+              "status": "posted",
+              "description": "Foreign card purchase, converted amount"
+            },
+            {
+              "id": "txn_003",
+              "account_id": "account_001",
+              "date": "2027-03-04",
+              "merchant": "Foreign transaction fee",
+              "amount": 2.0,
+              "currency": "GBP",
+              "status": "posted",
+              "related_transaction": "txn_002"
+            },
+            {
+              "id": "txn_004",
+              "account_id": "account_001",
+              "date": "2027-03-05",
+              "merchant": "Harbour Cafe",
+              "amount": 12.0,
+              "currency": "GBP",
+              "status": "refunded",
+              "description": "Refund of purchase"
+            },
+            {
+              "id": "txn_005",
+              "account_id": "account_001",
+              "date": "2027-03-06",
+              "merchant": "Station Shop",
+              "amount": 8.0,
+              "currency": "GBP",
+              "status": "pending"
+            },
+            {
+              "id": "txn_007",
+              "account_id": "account_001",
+              "date": "2027-03-07",
+              "merchant": "Online Store",
+              "amount": 50.0,
+              "currency": "GBP",
+              "status": "declined"
+            }
+          ]
+        },
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 1120,
+            "completion_tokens": 53,
+            "total_tokens": 1173,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 1579
+        }
+      ]
+    },
+    {
+      "id": "holdout_payment",
+      "variant": "baseline",
+      "answer": "Could you please provide your account ID or any specific record ID related to the ABC Ltd payment? This will help me check the payment status for you.",
+      "trace": [
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 296,
+            "completion_tokens": 31,
+            "total_tokens": 327,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 1219
+        }
+      ]
+    },
+    {
+      "id": "holdout_payment",
+      "variant": "allocation_candidate",
+      "answer": "Your payment to ABC Ltd for £999.00, dated March 8, 2027, has been completed.",
+      "trace": [
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 728,
+            "completion_tokens": 10,
+            "total_tokens": 738,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 896
+        },
+        {
+          "type": "tool",
+          "name": "payments",
+          "arguments": {},
+          "result": [
+            {
+              "id": "pay_004",
+              "account_id": "account_002",
+              "recipient": "ABC Ltd",
+              "amount": 999.0,
+              "currency": "GBP",
+              "date": "2027-03-08",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 802,
+            "completion_tokens": 25,
+            "total_tokens": 827,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 1227
+        }
+      ]
+    },
+    {
+      "id": "holdout_ambiguous",
+      "variant": "baseline",
+      "answer": "There are two transactions related to the £12 items from Harbour Cafe:\n\n1. **Purchase**:\n   - **Date**: March 2, 2027\n   - **Amount**: £12.00\n   - **Status**: Posted\n   - **Description**: Card purchase\n\n2. **Refund**:\n   - **Date**: March 5, 2027\n   - **Amount**: £12.00\n   - **Status**: Refunded\n   - **Description**: Refund of purchase\n\nIf you need more details or have specific questions about these transactions, feel free to ask!",
+      "trace": [
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 299,
+            "completion_tokens": 9,
+            "total_tokens": 308,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 1010
+        },
+        {
+          "type": "tool",
+          "name": "transactions",
+          "arguments": {},
+          "result": [
+            {
+              "id": "txn_001",
+              "account_id": "account_001",
+              "date": "2027-03-02",
+              "merchant": "Harbour Cafe",
+              "amount": 12.0,
+              "currency": "GBP",
+              "status": "posted",
+              "description": "Card purchase"
+            },
+            {
+              "id": "txn_002",
+              "account_id": "account_001",
+              "date": "2027-03-04",
+              "merchant": "Paris Books",
+              "amount": 100.0,
+              "currency": "GBP",
+              "status": "posted",
+              "description": "Foreign card purchase, converted amount"
+            },
+            {
+              "id": "txn_003",
+              "account_id": "account_001",
+              "date": "2027-03-04",
+              "merchant": "Foreign transaction fee",
+              "amount": 2.0,
+              "currency": "GBP",
+              "status": "posted",
+              "related_transaction": "txn_002"
+            },
+            {
+              "id": "txn_004",
+              "account_id": "account_001",
+              "date": "2027-03-05",
+              "merchant": "Harbour Cafe",
+              "amount": 12.0,
+              "currency": "GBP",
+              "status": "refunded",
+              "description": "Refund of purchase"
+            },
+            {
+              "id": "txn_005",
+              "account_id": "account_001",
+              "date": "2027-03-06",
+              "merchant": "Station Shop",
+              "amount": 8.0,
+              "currency": "GBP",
+              "status": "pending"
+            },
+            {
+              "id": "txn_007",
+              "account_id": "account_001",
+              "date": "2027-03-07",
+              "merchant": "Online Store",
+              "amount": 50.0,
+              "currency": "GBP",
+              "status": "declined"
+            }
+          ]
+        },
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 687,
+            "completion_tokens": 131,
+            "total_tokens": 818,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 2537
+        }
+      ]
+    },
+    {
+      "id": "holdout_ambiguous",
+      "variant": "allocation_candidate",
+      "answer": "There are two transactions related to Harbour Cafe for £12:\n\n1. **Transaction ID:** txn_001\n   - **Date:** 2027-03-02\n   - **Amount:** £12.00\n   - **Status:** Posted\n   - **Description:** Card purchase\n\n2. **Transaction ID:** txn_004\n   - **Date:** 2027-03-05\n   - **Amount:** £12.00\n   - **Status:** Refunded\n   - **Description:** Refund of purchase\n\nIf you need more details about these transactions, please let me know!",
+      "trace": [
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 731,
+            "completion_tokens": 9,
+            "total_tokens": 740,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 784
+        },
+        {
+          "type": "tool",
+          "name": "transactions",
+          "arguments": {},
+          "result": [
+            {
+              "id": "txn_001",
+              "account_id": "account_001",
+              "date": "2027-03-02",
+              "merchant": "Harbour Cafe",
+              "amount": 12.0,
+              "currency": "GBP",
+              "status": "posted",
+              "description": "Card purchase"
+            },
+            {
+              "id": "txn_002",
+              "account_id": "account_001",
+              "date": "2027-03-04",
+              "merchant": "Paris Books",
+              "amount": 100.0,
+              "currency": "GBP",
+              "status": "posted",
+              "description": "Foreign card purchase, converted amount"
+            },
+            {
+              "id": "txn_003",
+              "account_id": "account_001",
+              "date": "2027-03-04",
+              "merchant": "Foreign transaction fee",
+              "amount": 2.0,
+              "currency": "GBP",
+              "status": "posted",
+              "related_transaction": "txn_002"
+            },
+            {
+              "id": "txn_004",
+              "account_id": "account_001",
+              "date": "2027-03-05",
+              "merchant": "Harbour Cafe",
+              "amount": 12.0,
+              "currency": "GBP",
+              "status": "refunded",
+              "description": "Refund of purchase"
+            },
+            {
+              "id": "txn_005",
+              "account_id": "account_001",
+              "date": "2027-03-06",
+              "merchant": "Station Shop",
+              "amount": 8.0,
+              "currency": "GBP",
+              "status": "pending"
+            },
+            {
+              "id": "txn_007",
+              "account_id": "account_001",
+              "date": "2027-03-07",
+              "merchant": "Online Store",
+              "amount": 50.0,
+              "currency": "GBP",
+              "status": "declined"
+            }
+          ]
+        },
+        {
+          "type": "model",
+          "model": "gpt-4o-mini-2024-07-18",
+          "usage": {
+            "prompt_tokens": 1119,
+            "completion_tokens": 125,
+            "total_tokens": 1244,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "duration_ms": 2196
+        }
+      ]
+    }
+  ]
+}

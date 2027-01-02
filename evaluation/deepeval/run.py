@@ -20,7 +20,7 @@ REFERENCES = {
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('--source', default='evaluation/promptfoo/results/compare-v3-iteration2.json')
+    parser.add_argument('--source', default='evaluation/deepeval/samples/phase3.json')
     parser.add_argument('--judge', action='store_true', help='Make paid OpenAI calls to judge four saved answers')
     parser.add_argument('--output', default='evaluation/deepeval/results.json')
     args=parser.parse_args()

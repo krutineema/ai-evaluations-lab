@@ -6,6 +6,7 @@ A fictional, read-only banking assistant and evaluation learning lab. See the [p
 
 - [Project walkthrough](docs/project-walkthrough.md): the phase-by-phase story, checks, observed failures and fixes.
 - [Framework comparison](docs/framework-comparison.md) and [evaluator reliability](docs/evaluator-reliability.md): what each check can and cannot establish.
+- [Reproducibility check](docs/reproducibility-check.md) and [final comparison](evaluation/closure/RESULTS.md): what was tested in a clean copy and what the final runs showed.
 - [Original plan](banking_assistant_evaluation_plan.md) and [design](docs/design.md): objectives and fictional rules.
 - `bank/` and `data/`: the assistant, simulated tools, fictional customer records and dated policies.
 - `evaluation/`: versioned cases, evaluation configurations, reports and comparison scripts; `tests/` contains offline regression tests.

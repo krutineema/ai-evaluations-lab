@@ -6,7 +6,7 @@ The provider returns a JSON object containing `answer` and `trace`. The Python a
 
 ## Run
 
-From the repository root, with Node.js 24, Python 3.10+, a working API key in `.env`, and `certifi` installed in `.venv`, run:
+From the repository root, with Node.js 24, Python 3.10+, a working API key in `.env`, and `certifi` installed in `.venv` (`.venv/bin/python -m pip install certifi`), run:
 
 ```sh
 mkdir -p evaluation/promptfoo/results

@@ -4,7 +4,7 @@ from pathlib import Path
 import mlflow
 
 ROOT=Path(__file__).resolve().parents[2]
-SOURCE=ROOT/'evaluation/deepeval/results-holdout.json'
+SOURCE=ROOT/'evaluation/mlflow/samples/holdout.json'
 STORE=ROOT/'evaluation/mlflow/mlruns'
 
 def main():

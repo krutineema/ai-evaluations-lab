@@ -436,3 +436,7 @@ We compared the unchanged judge with a candidate that was instructed to distingu
 ### Follow-up assistant comparison
 
 We reran the seven existing development cases once per assistant after the guard update. Both handled the current and historical policies, foreign-fee lookup, Cafe ambiguity, unknown allocation and access refusal as described in the [comparison report](../evaluation/reports/fresh-paraphrase-development-comparison.md). On the missing merchant, the single assistant reported no match; the multi-agent answer used its earlier cautious fallback. The new paraphrase patterns and transaction reuse were not triggered in this live run; their paths were tested separately with controlled tests. This familiar, small set cannot establish general accuracy or the changes' live impact. Raw traces remain local and ignored.
+
+## Closure round — Documentation entry point
+
+The [README](../README.md) now distinguishes the original interactive assistant from the experimental grounded and multi-agent variants, links the framework exercises and reports, and describes the current limits instead of saying multi-agent work does not exist. The [design](design.md) identifies its initial assumptions as historical and points to the later payment-allocation decision. Further closure results will be added below as each step is completed.

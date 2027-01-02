@@ -2,15 +2,17 @@
 
 A fictional, read-only banking assistant and evaluation learning lab. See the [project walkthrough](docs/project-walkthrough.md) for the phase-by-phase story, results and open issues. All customers, transactions, policies and dates are invented. No real banking integration exists. The [project plan](banking_assistant_evaluation_plan.md) is preserved; the [design](docs/design.md) records decisions, architecture, scenarios and limitations.
 
-## Structure
+## Explore the project
 
-- `bank/`: CLI, model loop, scoped simulated tools and policy retrieval.
-- `data/`: synthetic records and dated policy documents.
-- `evaluation/v1/`: proposed development cases and a separate holdout, independent of application prompts.
-- `tests/`: offline tests of access controls, retrieval and conversation behavior.
-- `docs/`: phase 0 design and assumptions.
+- [Project walkthrough](docs/project-walkthrough.md): the phase-by-phase story, checks, observed failures and fixes.
+- [Framework comparison](docs/framework-comparison.md): what the Promptfoo, DeepEval and MLflow exercises actually showed.
+- [Original plan](banking_assistant_evaluation_plan.md) and [design](docs/design.md): objectives and fictional rules.
+- `bank/` and `data/`: the assistant, simulated tools, fictional customer records and dated policies.
+- `evaluation/`: versioned cases, evaluation configurations, reports and comparison scripts; `tests/` contains offline regression tests.
 
-Python is used because its standard library makes the small CLI, JSON fixtures, HTTP client and tests easy to inspect and extend for future Python evaluation exercises. No third-party packages are needed. Python 3.10 or newer is required.
+The interactive CLI uses the original `Assistant`. The experimental `GroundedAssistant` adds selected evidence checks; the experimental `MultiAgentAssistant` separates investigation from response writing. They are compared by [the v1.4 script](evaluation/v1_4/README.md), rather than selected by the normal CLI. Neither experimental variant is a verified replacement for the baseline.
+
+The base application and offline tests use only Python's standard library (Python 3.10 or newer). Framework exercises have separate, versioned installation instructions: [Promptfoo](evaluation/promptfoo/README.md), [DeepEval](evaluation/deepeval/README.md), and [MLflow](evaluation/mlflow/README.md). Model-based experiments require an API key and consume credit.
 
 ## Run locally
 
@@ -25,7 +27,7 @@ Each model call uses at most 500 output tokens and a turn is limited to six mode
 
 Run `python3 -m unittest discover -s tests -v`. Tests use no API key or network. To check the live integration, configure a key and ask one question with `--trace`; inspect the answer, tool evidence, token usage and account usage. A live run is not implied by the offline tests.
 
-This is an instructional prototype: policy search uses keyword overlap, the model's answer is not automatically verified, the identity selector is only a simulation, and there is no persistence or production security. Statements can lack allocation details and historical data; the assistant should express uncertainty. See the design for more limitations. The versioned cases are **proposed, not human-reviewed or validated**. Holdout cases should remain separate from development and prompt tuning. An initial phase 2 Promptfoo suite is documented in [evaluation/promptfoo/README.md](evaluation/promptfoo/README.md). No multi-agent system is implemented.
+This is an instructional prototype. The customer selector is a simulation, not authentication; keyword retrieval and selected pattern-based checks do not guarantee grounded answers. There is no real banking integration or production security. Some original case sets remain proposed rather than fully reviewed, and used holdouts must not be treated as fresh. Experimental comparisons and judge calibration are documented in the [walkthrough](docs/project-walkthrough.md). The multi-agent workflow is experimental and its extra complexity has not been proven worthwhile. Offline tests do not establish real-world or production readiness.
 
 ## Connection troubleshooting
 

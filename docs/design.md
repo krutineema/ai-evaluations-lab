@@ -1,4 +1,6 @@
-# Phase 0: proposed Northstar Bank design
+# Northstar Bank design
+
+The initial design below is preserved for historical context. The v1.2 decision at the end supersedes the initial payment-allocation assumption. The project now also includes experimental evaluation, tracing and multi-agent workflows; see the [walkthrough](project-walkthrough.md) for their current status.
 
 All people, records, dates, and rules are invented. The following are proposals for discussion, not reviewed or validated banking rules. The simulated date is **2027-03-10**. Alex Morgan (customer_001), Sam Patel (customer_002), and Taylor Reed (customer_003) own separate accounts in `data/fixtures.json`. Alex has a current account and credit card, Sam has both, and Taylor has a card without a statement. Account ownership is explicit. Fixtures contain purchases, a refund, pending and declined transactions, a foreign fee, completed/pending/failed payments, and two statements. Alex's statement records a £20 payment after its issue; its allocation is deliberately unspecified.
 
